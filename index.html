@@ -1,0 +1,526 @@
+<!DOCTYPE html>
+<html lang="th">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>SROI ป่าชุมชนน่าน</title>
+<meta name="claude:search" content="แบบจำลองและแนวทางวิเคราะห์ผลตอบแทนทางสังคมจากการลงทุน (SROI) ของโครงการเกมวางแผนจัดการป่าชุมชน 5 ปี ผู้ใช้ปรับตัวแทนค่าทางการเงิน สมมติฐาน และตัวปรับค่า แล้วดูอัตราส่วน SROI ความอ่อนไหว Monte Carlo แผนเก็บข้อมูล และรายงานที่ดาวน์โหลดได้ หน้าตาเป็นเครื่องมือคำนวณโทนเขียวป่าพร้อมแท็บและตาราง คล้าย SROI workbook หรือ impact map calculator">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Anuphan:wght@400;500;600&family=Bai+Jamjuree:wght@500;600;700&display=swap">
+<style>
+:root{color-scheme:light dark;--bg:light-dark(#F7F6F1,#0F1714);--card:light-dark(#FFFFFF,#16211D);--sunk:light-dark(#EEF1EA,#1B2823);--ink:light-dark(#17231E,#E4ECE7);--mut:light-dark(#4F5F57,#A3B4AB);--line:light-dark(#D5DDD5,#2B3A33);--forest:#173D2F;--leaf:light-dark(#2F7A55,#5FBF8C);--acc:light-dark(#B8620F,#F0A24A);--neg:light-dark(#A8352E,#F08A80);--hl:light-dark(#FBEBD3,#3A2A14)}
+:root[data-theme=light]{color-scheme:light}:root[data-theme=dark]{color-scheme:dark}
+*{box-sizing:border-box;min-width:0}
+html{scroll-padding-top:72px}
+body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.6 'Anuphan','Noto Sans Thai',Tahoma,sans-serif;overflow-x:clip}
+h1,h2,h3{font-family:'Bai Jamjuree','Anuphan',Tahoma,sans-serif;line-height:1.15;margin:0 0 .4em}
+h2{font-size:clamp(24px,3vw,34px)}h3{font-size:20px;margin-top:1.2em}
+p{margin:0 0 .8em;max-width:75ch}a{color:var(--leaf)}
+.band{padding:clamp(24px,4vw,48px) max(4vw,16px)}.wrap{max-width:1240px;margin:0 auto}
+.scroll,pre{overflow-x:auto}.muted{color:var(--mut)}.small{font-size:14px}.num{font-variant-numeric:tabular-nums;text-align:right;white-space:nowrap}
+button,select,input,textarea{font:inherit;font-size:16px;color:var(--ink)}
+button{min-height:44px;padding:8px 16px;border:1px solid var(--line);background:var(--card);border-radius:8px;cursor:pointer}
+button.pri{background:var(--leaf);border-color:var(--leaf);color:#fff}button:focus-visible,input:focus-visible,select:focus-visible,textarea:focus-visible,a:focus-visible{outline:3px solid var(--acc);outline-offset:2px}
+input,select,textarea{background:var(--card);border:1px solid var(--line);border-radius:6px;padding:6px 8px;min-height:40px}
+input[type=number]{width:96px;text-align:right}input.w{width:100%}
+table{border-collapse:collapse;width:100%;background:var(--card)}th,td{border-bottom:1px solid var(--line);padding:8px 10px;vertical-align:top;text-align:left}
+th{font-family:'Bai Jamjuree',sans-serif;font-weight:600;background:var(--sunk);font-size:15px}
+.card{background:var(--card);border:1px solid var(--line);border-radius:10px;padding:18px 20px}
+.grid2{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,420px),1fr));gap:20px}
+.g{display:inline-block;min-width:26px;text-align:center;border-radius:5px;padding:0 6px;font-size:13px;font-weight:600}.g-m{background:#2F7A55;color:#fff}.g-l{background:#3D6E9E;color:#fff}.g-a{background:#B8620F;color:#fff}
+.note{background:var(--hl);border-radius:8px;padding:12px 16px;margin:12px 0}
+@media (prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;transition:none!important}}
+@media(max-width:600px){table{font-size:13px}.stack thead{display:none}.stack tr{display:grid;padding-block:10px}.stack td{display:flow-root;border:0;padding:3px 0;padding-inline-start:8em;text-align:start}.stack td::before{content:attr(data-l);float:inline-start;width:7.5em;margin-inline-start:-8em;white-space:normal;color:var(--mut)}.stack td:empty{display:none}}
+</style>
+<script>new MutationObserver(()=>{for(const c of document.querySelectorAll('.stack td:not([data-l])')){let i=0,p=c;while(p=p.previousElementSibling)i+=p.colSpan;c.dataset.l=c.closest('table').rows[0].cells[i]?.textContent||''}}).observe(document,{childList:true,subtree:true})</script>
+</head>
+<body>
+
+<style>
+.top{background:var(--forest);color:#EAF2EC}
+.top h1{font-size:clamp(32px,5vw,52px);color:#fff;margin-bottom:6px}
+.top p{color:#C6D8CD}
+.kpis{display:grid;grid-template-columns:minmax(0,1.3fr) repeat(4,minmax(0,1fr));gap:14px;margin:22px 0 18px}
+.kpi{border-top:2px solid #3E6B57;padding-top:8px}.kpi b{display:block;font-family:'Bai Jamjuree',sans-serif;font-size:clamp(22px,3vw,32px);color:#fff;font-variant-numeric:tabular-nums}
+.kpi.big b{font-size:clamp(40px,7vw,72px);color:#F6B562;line-height:1}.kpi span{font-size:14px;color:#B7CCBF}
+.stackbar{display:flex;height:46px;border-radius:6px;overflow:hidden;background:#24503F}
+.stackbar i{display:flex;align-items:center;justify-content:center;font-style:normal;font-size:13px;color:#fff;white-space:nowrap;overflow:hidden;border-right:2px solid var(--forest)}
+.legend{display:flex;flex-wrap:wrap;gap:6px 18px;margin-top:10px;font-size:14px;color:#C6D8CD}.legend s{display:inline-block;width:12px;height:12px;border-radius:3px;margin-right:6px;text-decoration:none;vertical-align:-1px}
+.seg{display:inline-flex;flex-wrap:wrap;gap:6px}.seg button{background:transparent;color:#EAF2EC;border-color:#3E6B57}.seg button[aria-pressed=true]{background:#F6B562;color:#17231E;border-color:#F6B562}
+@media(max-width:760px){.kpis{grid-template-columns:repeat(2,minmax(0,1fr))}.kpi.big{grid-column:1/-1}}
+</style>
+<header class="band top">
+<div class="wrap">
+<h1>SROI ป่าชุมชนน่าน</h1>
+<p>แบบจำลองผลตอบแทนทางสังคมจากการลงทุนแบบคาดการณ์ (ex-ante) ของโครงการเกมวางแผนจัดการป่าชุมชน 5 ปี · ต่อยอดจาก SROI Workbench และ SROI Workbook SMART4CLNR</p>
+<div class="row" style="display:flex;flex-wrap:wrap;gap:10px;align-items:center"><span class="small">ชุดสถานการณ์</span><div class="seg" id="scenSeg" role="group" aria-label="ชุดสถานการณ์"><button data-sc="pilot" aria-pressed="true">นำร่อง 20 แห่ง (กรณีฐาน)</button><button data-sc="scale" aria-pressed="false">ขยายผล 20 แห่ง/ปี</button></div></div>
+<div class="kpis">
+<div class="kpi big"><span>อัตราส่วน SROI</span><b id="kRatio">–</b><span id="kRatioTxt"></span></div>
+<div class="kpi"><span>มูลค่าปัจจุบันของผลกระทบ</span><b id="kPV">–</b></div>
+<div class="kpi"><span>มูลค่าปัจจุบันของปัจจัยนำเข้า</span><b id="kIn">–</b></div>
+<div class="kpi"><span>มูลค่าสุทธิ (NPV)</span><b id="kNPV">–</b></div>
+<div class="kpi"><span>ส่วนที่มาจากตัวแทนค่าแบบสมมติฐาน</span><b id="kAss">–</b></div>
+</div>
+<div class="stackbar" id="kBar" aria-label="มูลค่าปัจจุบันของผลกระทบแยกตามผู้มีส่วนได้ส่วนเสีย"></div>
+<div class="legend" id="kLeg"></div>
+</div>
+</header>
+
+<style>
+nav.tabs{position:sticky;top:0;z-index:5;background:var(--bg);border-bottom:1px solid var(--line)}
+nav.tabs .in{display:flex;gap:4px;max-width:1240px;margin:0 auto;padding:6px max(4vw,16px)}
+nav.tabs a{flex:none;padding:10px 14px;border-radius:8px;text-decoration:none;color:var(--mut);font-weight:500;min-height:44px;display:flex;align-items:center}
+nav.tabs a[aria-current=page]{background:var(--forest);color:#fff}
+</style>
+<nav class="tabs scroll" aria-label="ส่วนของแบบจำลอง"><div class="in">
+<a href="#overview">ภาพรวม</a><a href="#scope">ขอบเขต</a><a href="#impact-map">แผนที่ผลกระทบ</a><a href="#proxies">คลังตัวแทนค่า</a><a href="#builder">ตัวสร้างต้นทุนแผน</a><a href="#model">สมมติฐานและผล</a><a href="#sensitivity">ความอ่อนไหว</a><a href="#data-plan">แผนเก็บข้อมูล</a><a href="#report">รายงาน</a>
+</div></nav>
+
+<style>
+.steps{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,260px),1fr));gap:14px;margin:18px 0}
+.step{background:var(--card);border:1px solid var(--line);border-radius:10px;padding:16px 18px}
+.step h3{margin:0 0 4px;font-size:18px}.step .when{font-size:14px;color:var(--acc);font-weight:600}
+.formula{display:flex;flex-wrap:wrap;align-items:center;gap:14px;font-size:18px}.frac{display:inline-flex;flex-direction:column;text-align:center}.frac span:first-child{border-bottom:2px solid var(--ink);padding:0 6px}
+</style>
+<section id="overview" class="band" hidden><div class="wrap">
+<h2>ประเมินแบบคาดการณ์ตอนยื่นข้อเสนอ แล้วประเมินผลจริงตอนปิดโครงการ</h2>
+<p>ทุน Seeding Funds 2026 ขอ ex-ante SROI ในข้อเสนอ และขอรายงาน SROI ฉบับสมบูรณ์ก่อนจ่ายงวดที่ 2 (ร้อยละ 40) แบบจำลองนี้จึงใช้ได้ทั้งสองช่วง: ตอนนี้ใช้ค่าคาดการณ์จากเอกสารและสมมติฐาน เมื่อเก็บข้อมูลรอบหลังแล้ว เปิด “โหมดประเมินผลจริง” ในแท็บสมมติฐานและผล เพื่อแทนค่าที่วัดได้ทีละแถว</p>
+<div class="card formula"><span>อัตราส่วน SROI =</span><span class="frac"><span>มูลค่าปัจจุบันของผลกระทบสุทธิ</span><span>มูลค่าปัจจุบันของปัจจัยนำเข้า</span></span><span class="muted small">ผลกระทบสุทธิ = ปริมาณ × ตัวแทนค่า × (1 − deadweight) × (1 − displacement) × (1 − attribution) แล้วลดลงตาม drop-off ทุกปี และคิดลดด้วยอัตราคิดลด</span></div>
+<h3>6 ขั้นของ SROI จัดวางบนแผนงาน 6 เดือน</h3>
+<div class="steps">
+<div class="step"><p class="when">ก่อนยื่นข้อเสนอ · แท็บขอบเขต</p><h3>1. กำหนดขอบเขตและผู้มีส่วนได้ส่วนเสีย</h3><p class="small">เลือกกลุ่มที่ได้รับผลสำคัญ และบันทึกเหตุผลของกลุ่มที่ตัดออก</p></div>
+<div class="step"><p class="when">เดือน 1–2 · แท็บแผนที่ผลกระทบ</p><h3>2. วาดแผนที่ผลกระทบ</h3><p class="small">ยืนยันห่วงโซ่ปัจจัยนำเข้า–ผลผลิต–ผลลัพธ์กับชุมชนใน co-design workshop</p></div>
+<div class="step"><p class="when">เดือน 1–2 และ 5–6 · แท็บแผนเก็บข้อมูล</p><h3>3. หาหลักฐานผลลัพธ์และให้มูลค่า</h3><p class="small">เก็บข้อมูลฐานและรอบหลัง เลือกตัวแทนค่าจากคลังพร้อมแหล่งอ้างอิง</p></div>
+<div class="step"><p class="when">เดือน 5–6 · แท็บแผนที่ผลกระทบ</p><h3>4. หาผลกระทบสุทธิ</h3><p class="small">ประมาณ deadweight จากกลุ่มเปรียบเทียบ และ attribution จากคำตอบผู้มีส่วนได้ส่วนเสีย</p></div>
+<div class="step"><p class="when">เดือน 6 · แท็บสมมติฐานและผล / ความอ่อนไหว</p><h3>5. คำนวณ SROI</h3><p class="small">คิดลดมูลค่า ทดสอบความอ่อนไหวและ Monte Carlo ระบุจุดที่ผลพลิกต่ำกว่า 1 : 1</p></div>
+<div class="step"><p class="when">เดือน 6 · แท็บรายงาน</p><h3>6. รายงานและนำไปใช้</h3><p class="small">ดาวน์โหลดรายงาน ยืนยันผลกับชุมชนผ่านฮักเมืองน่าน และนำเสนอในเวทีของแพลตฟอร์ม</p></div>
+</div>
+<h3>หลัก 7 ข้อของ Social Value International ที่แบบจำลองนี้ยึด</h3>
+<div class="scroll"><table class="stack"><thead><tr><th>หลักการ</th><th>ทำอย่างไรในแบบจำลองนี้</th></tr></thead><tbody>
+<tr><td>ให้ผู้มีส่วนได้ส่วนเสียมีส่วนร่วม</td><td>ผลลัพธ์และ attribution มาจากคำตอบของคณะกรรมการป่าชุมชนและเจ้าหน้าที่ ยืนยันในเวทีที่ฮักเมืองน่านจัด</td></tr>
+<tr><td>เข้าใจสิ่งที่เปลี่ยนแปลง</td><td>แผนที่ผลกระทบแยกผลลัพธ์ตามผู้มีส่วนได้ส่วนเสีย มีตัวชี้วัดและแหล่งข้อมูลทุกแถว รวมผลด้านลบและผลที่ไม่แปลงเป็นเงิน</td></tr>
+<tr><td>ให้คุณค่ากับสิ่งที่สำคัญ</td><td>ตัวแทนค่าทุกตัวมีแหล่งที่มา ช่วงต่ำ–สูง และระดับหลักฐาน</td></tr>
+<tr><td>รวมเฉพาะสิ่งที่มีนัยสำคัญ</td><td>บันทึกเหตุผลของกลุ่มที่ตัดออกในแท็บขอบเขต</td></tr>
+<tr><td>ไม่อ้างเกินจริง</td><td>หัก deadweight displacement attribution drop-off เลือกค่าต่ำเมื่อมีหลายค่า และกรณีฐานนับเฉพาะ 20 แห่งนำร่อง</td></tr>
+<tr><td>โปร่งใส</td><td>ทุกตัวเลขแก้ได้และอยู่ในรายงานที่ดาวน์โหลด พร้อมสูตรและแหล่งอ้างอิง</td></tr>
+<tr><td>ตรวจยืนยันผล</td><td>ทดสอบความอ่อนไหว Monte Carlo และเวทียืนยันผลกับชุมชน</td></tr>
+</tbody></table></div>
+</div></section>
+
+<section id="scope" class="band" hidden><div class="wrap">
+<h2>ผู้มีส่วนได้ส่วนเสียที่นับ และเหตุผลของกลุ่มที่ไม่นับ</h2>
+<p>ตารางนี้แก้ไขได้ ช่อง “นับใน SROI” ใช้บันทึกการตัดสินใจเรื่องนัยสำคัญ ส่วนการเปิดหรือปิดผลลัพธ์รายแถวทำในแท็บแผนที่ผลกระทบ</p>
+<div class="scroll" id="shBox"></div>
+<p><button id="addSh">เพิ่มผู้มีส่วนได้ส่วนเสีย</button></p>
+<h3>ผลลัพธ์ที่สำคัญแต่ยังไม่แปลงเป็นเงิน</h3>
+<p>รายงานไว้เชิงคุณภาพ เพื่อไม่ให้ตัวเลขดูเหมือนครบทุกอย่าง</p>
+<div class="scroll" id="nmBox"></div>
+<p><button id="addNm">เพิ่มรายการ</button></p>
+</div></section>
+
+<section id="impact-map" class="band" hidden><div class="wrap">
+<h2>แผนที่ผลกระทบ: ปริมาณ × ตัวแทนค่า แล้วหักส่วนที่ไม่ใช่ผลของโครงการ</h2>
+<p>ปริมาณต่อแห่งคำนวณจากสมมติฐานในแท็บสมมติฐานและผล “ตัวขับ” บอกว่าผลลัพธ์เกิดกับป่าชุมชนรุ่นที่เริ่มใช้เกมในปีนั้นเท่านั้น หรือเกิดซ้ำทุกปีตลอดอายุแผน · ปีเริ่ม 2 หมายถึงเกิดหลังแผนได้รับอนุมัติและเริ่มปฏิบัติ</p>
+<div class="scroll" id="mapBox"></div>
+<p style="display:flex;flex-wrap:wrap;gap:8px"><button id="addOc">เพิ่มผลลัพธ์ (ปริมาณกำหนดเอง)</button></p>
+<div class="note small"><b>แนวทางกำหนดตัวปรับค่า</b> Deadweight: สัดส่วนที่จะเกิดอยู่แล้วแม้ไม่มีโครงการ เทียบกับป่าชุมชนที่ทำแผนแบบเดิม · Displacement: สัดส่วนที่เพียงย้ายประโยชน์จากที่อื่น · Attribution: สัดส่วนที่เกิดจากผู้อื่น เช่น ศูนย์ป่าไม้น่าน ฮักเมืองน่าน อปท. ถามตรงจากผู้มีส่วนได้ส่วนเสีย · Drop-off: ผลลัพธ์ลดลงปีละกี่เปอร์เซ็นต์ · ปัดเป็นช่วง 10% ถ้ายังไม่มีข้อมูลที่ดีกว่า และไม่ปรับขึ้น</div>
+</div></section>
+
+<section id="proxies" class="band" hidden><div class="wrap">
+<h2>ตัวแทนค่าทางการเงินของโครงการนี้ พร้อมแหล่งที่มาและช่วงค่า</h2>
+<p>ตัวแทนค่าให้มูลค่ากับ<b>ผลลัพธ์</b> ไม่ใช่กิจกรรมหรือผลผลิต เลือกวิธีตามลำดับ: ต้นทุนที่ประหยัดได้จริง → ราคาตลาด → ต้นทุนทดแทน → ความเต็มใจจ่ายหรือมูลค่าสุขภาวะ เมื่อมีหลายค่าให้ใช้ค่าที่ต่ำกว่าเป็นกรณีฐาน และใช้ช่วงต่ำ–สูงในการทดสอบความอ่อนไหว</p>
+<p class="small">ระดับหลักฐาน <span class="g g-m">ว</span> วัดจริงในโครงการ · <span class="g g-l">อ</span> อ้างอิงงานวิจัย ราคาตลาด หรืออัตราทางการ · <span class="g g-a">ส</span> สมมติฐาน ต้องเก็บข้อมูลยืนยัน</p>
+<div class="scroll" id="pxBox"></div>
+<h3>ค่าสัมประสิทธิ์เชิงกายภาพ</h3>
+<p class="small muted">ไม่ใช่ตัวแทนค่าเป็นเงิน แต่ใช้คำนวณปริมาณผลลัพธ์ด้านคาร์บอน แก้ไขได้ในแท็บสมมติฐานและผล</p>
+<div class="scroll" id="coefBox"></div>
+</div></section>
+
+<style>.bgrid{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,360px),1fr));gap:20px}.bgrid label{display:flex;justify-content:space-between;gap:12px;align-items:center;padding:6px 0;border-bottom:1px solid var(--line)}.res{font-family:'Bai Jamjuree',sans-serif;font-size:28px;font-variant-numeric:tabular-nums}</style>
+<section id="builder" class="band" hidden><div class="wrap">
+<h2>ต้นทุนการจัดทำแผนต่อป่าชุมชน: แบบเดิมเทียบกับใช้เกม</h2>
+<p>ผลต่างของสองคอลัมน์คือตัวแทนค่า “ต้นทุนการจัดทำแผนที่ประหยัดได้ต่อแห่ง” ซึ่งแผนที่ผลกระทบใช้อัตโนมัติ ค่าตั้งต้นเป็นสมมติฐาน ให้แทนด้วยบันทึกค่าใช้จ่ายจริงของศูนย์ป่าไม้น่านในเดือนที่ 1–2</p>
+<div class="bgrid" id="bBox"></div>
+<div class="card" style="margin-top:18px;display:flex;flex-wrap:wrap;gap:28px;align-items:baseline"><div><span class="muted small">แบบเดิม</span><div class="res" id="bT">–</div></div><div><span class="muted small">ใช้เกม</span><div class="res" id="bG">–</div></div><div><span class="muted small">ประหยัดได้ต่อแผน</span><div class="res" id="bS" style="color:var(--acc)">–</div></div></div>
+</div></section>
+
+<style>.yt td,.yt th{white-space:nowrap}.bars{display:grid;gap:8px}.bars .r{display:grid;grid-template-columns:minmax(0,11em) minmax(0,1fr) 8em;gap:10px;align-items:center;font-size:14px}.bars .t{height:22px;background:var(--sunk);border-radius:4px;position:relative}.bars .t i{position:absolute;top:0;bottom:0;left:0;background:var(--leaf);border-radius:4px}</style>
+<section id="model" class="band" hidden><div class="wrap">
+<h2>สมมติฐาน ปัจจัยนำเข้า และผลรายปี</h2>
+<div class="grid2">
+<div class="card"><h3 style="margin-top:0">ตั้งค่า</h3>
+<p><label>อัตราคิดลดต่อปี (%) <input type="number" id="setRate" step="0.1" min="0" data-p="set.rate"></label></p>
+<p><label>วิธีคิด drop-off <select id="setDo" data-p="set.doMode"><option value="svi">ตามอายุผลลัพธ์ (คู่มือ SROI)</option><option value="smart">นับจากปีที่ 1 (SMART4CLNR)</option></select></label></p>
+<p><label><input type="checkbox" id="setEval" data-p="set.evalMode" style="min-height:auto"> โหมดประเมินผลจริง (ใช้ค่าที่วัดได้แทนค่าคาดการณ์)</label></p>
+<p class="small muted">ระยะประเมิน 5 ปี เท่ากับอายุแผนจัดการป่าชุมชน ต้นทุนคิดที่ปี 0 ผลกระทบเริ่มปีที่ 1</p></div>
+<div class="card"><h3 style="margin-top:0">ป่าชุมชนที่เริ่มใช้เกมในแต่ละปี</h3><div id="newBox"></div><p class="small muted">หลังปีที่ 1 ป่าชุมชนใหม่แต่ละแห่งมีต้นทุนขยายผลตามสมมติฐาน “ต้นทุนขยายผลต่อแห่ง” ซึ่งรวมในปัจจัยนำเข้าอัตโนมัติ</p></div>
+</div>
+<h3>สมมติฐานเชิงปริมาณ</h3>
+<p class="small muted">ค่าต่ำ–สูงใช้ใน tornado และ Monte Carlo · ทุกค่าที่เป็นสมมติฐานมีวิธีเก็บข้อมูลในแท็บแผนเก็บข้อมูล</p>
+<div class="scroll" id="parBox"></div>
+<h3>ปัจจัยนำเข้า (เงินสดและไม่ใช่ตัวเงิน)</h3>
+<div class="scroll" id="inBox"></div>
+<p><button id="addIn">เพิ่มปัจจัยนำเข้า</button></p>
+<h3>มูลค่ารายปี</h3>
+<div class="scroll" id="yrBox"></div>
+<h3>มูลค่าปัจจุบันของผลกระทบ แยกตามผลลัพธ์</h3>
+<div class="bars" id="ocBars"></div>
+</div></section>
+
+<style>.mc{display:flex;align-items:flex-end;gap:2px;height:160px;border-bottom:1px solid var(--line);margin-top:10px}.mc i{flex:1;background:var(--leaf);min-height:1px}.mc i.lo{background:var(--neg)}.tor .r{display:grid;grid-template-columns:minmax(0,14em) minmax(0,1fr) 9em;gap:10px;align-items:center;font-size:14px;margin-bottom:6px}.tor .t{position:relative;height:22px;background:var(--sunk);border-radius:4px}.tor .t i{position:absolute;top:0;bottom:0;background:var(--acc);border-radius:3px}.tor .t b{position:absolute;top:-3px;bottom:-3px;width:2px;background:var(--ink)}</style>
+<section id="sensitivity" class="band" hidden><div class="wrap">
+<h2>ผลยังคุ้มค่าไหม เมื่อสมมติฐานเปลี่ยน</h2>
+<div class="note" id="beTxt"></div>
+<h3>สถานการณ์ทดสอบ</h3>
+<div class="scroll" id="scBox"></div>
+<h3>Tornado: ตัวแปรที่กระทบอัตราส่วนมากที่สุด</h3>
+<p class="small muted">แต่ละแถวเปลี่ยนตัวแปรเดียวจากค่าต่ำถึงค่าสูง เส้นแนวตั้งคือกรณีฐาน</p>
+<div class="tor" id="torBox"></div>
+<h3>Monte Carlo</h3>
+<p class="small">สุ่มตัวแทนค่าและสมมติฐานทุกตัวจากการแจกแจงสามเหลี่ยม (ต่ำ–ฐาน–สูง) deadweight และ attribution ±10 จุด อัตราคิดลด 2–6% จำนวน <input type="number" id="mcN" value="2000" min="200" max="20000" step="100"> รอบ <button class="pri" id="mcRun">สุ่มใหม่</button></p>
+<div id="mcBox"></div>
+</div></section>
+
+<section id="data-plan" class="band" hidden><div class="wrap">
+<h2>แผนเก็บข้อมูล: สมมติฐานทุกตัวมีวิธีพิสูจน์</h2>
+<p>ข้อมูลฐานเก็บในเดือนที่ 1–2 ข้อมูลรอบหลังในเดือนที่ 5–6 ผลลัพธ์ที่เกิดหลังแผนได้รับอนุมัติ (ไฟป่า ของป่า การปลูกเสริม) ติดตามต่อหลังฤดูไฟป่า 2571 เพื่อใช้ในข้อเสนอโครงการขนาดใหญ่</p>
+<div class="scroll" id="dpBox"></div>
+<h3>ชุดคำถามสำหรับตัวปรับค่า</h3>
+<div class="grid2">
+<div class="card"><h3 style="margin-top:0">Attribution (ถามคณะกรรมการและเจ้าหน้าที่)</h3><ol class="small"><li>การเปลี่ยนแปลงนี้เกิดขึ้นกับท่านมากน้อยเพียงใด (0–10)</li><li>นอกจากเกมนี้ มีใคร/อะไรอีกบ้างที่ทำให้เกิดการเปลี่ยนแปลงนี้</li><li>ถ้าให้คะแนนรวม 100 ส่วน ส่วนที่มาจากเกมและเวทีของโครงการคือกี่ส่วน</li></ol><p class="small muted">attribution = 100 − ค่าเฉลี่ยข้อ 3 ปัดเป็นช่วง 10%</p></div>
+<div class="card"><h3 style="margin-top:0">Deadweight (ใช้กลุ่มเปรียบเทียบ)</h3><ol class="small"><li>ป่าชุมชนนอกโครงการ 5–10 แห่งที่ทบทวนแผนในปีเดียวกัน ใช้เวลาและต้นทุนเท่าไร</li><li>ถ้าไม่มีเกม ท่านคิดว่าจะทำแผนได้ครบถ้วนเท่านี้หรือไม่ (ได้แน่ / อาจได้ / ไม่ได้)</li><li>สัดส่วนพื้นที่เผาไหม้ของป่าชุมชนเปรียบเทียบ จากข้อมูล burn scar ของ GISTDA</li></ol><p class="small muted">deadweight = การเปลี่ยนแปลงของกลุ่มเปรียบเทียบ ÷ การเปลี่ยนแปลงของกลุ่มโครงการ</p></div>
+</div>
+</div></section>
+
+<style>.dl{display:flex;flex-wrap:wrap;gap:10px;margin:14px 0}#rpt{background:var(--card);border:1px solid var(--line);border-radius:10px;padding:clamp(16px,3vw,36px)}#rpt h1{font-size:30px}#rpt table{font-size:14px}</style>
+<section id="report" class="band" hidden><div class="wrap">
+<h2>รายงาน ex-ante SROI ที่สร้างจากค่าปัจจุบัน</h2>
+<div class="dl"><button class="pri" id="dlHtml">ดาวน์โหลดรายงาน (.html)</button><button id="dlXlsx">ดาวน์โหลด Excel (.xlsx)</button><button id="dlJson">บันทึกแบบจำลอง (.json)</button><label class="small" style="display:flex;align-items:center;gap:8px">เปิดแบบจำลอง <input type="file" id="upJson" accept=".json,application/json"></label><button id="cpTsv">คัดลอกแผนที่ผลกระทบ (วางใน Excel)</button><button id="reset">คืนค่าตั้งต้น</button></div>
+<p class="small muted" id="dlMsg">ไฟล์ .html เปิดในเบราว์เซอร์แล้วสั่งพิมพ์เป็น PDF ได้</p>
+<div id="rpt"></div>
+</div></section>
+
+<footer class="band" style="border-top:1px solid var(--line)"><div class="wrap small muted">
+<p>ค่าตั้งต้นทั้งหมดเป็นการคาดการณ์ก่อนเริ่มโครงการ ค่าที่ระบุว่าเป็นสมมติฐานต้องเก็บข้อมูลยืนยันก่อนใช้ในรายงานฉบับสมบูรณ์ · การแก้ไขบันทึกไว้ในเบราว์เซอร์นี้</p>
+<p>สูตรคำนวณและโครงสร้างดัดแปลงจาก A Guide to Social Return on Investment (Cabinet Office, 2012), Then et al. (2017) และแอป SROI Workbench / SROI Workbook SMART4CLNR</p>
+</div></footer>
+
+<script src="https://cdnjs.cloudflare.com/ajax/libs/xlsx/0.18.5/xlsx.full.min.js"></script>
+<script>
+{
+const $=s=>document.querySelector(s),$$=s=>[...document.querySelectorAll(s)];
+const esc=s=>String(s??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+const fmt=(v,d=0)=>Number.isFinite(v)?v.toLocaleString('th-TH',{minimumFractionDigits:d,maximumFractionDigits:d}):'–';
+const R=v=>Number.isFinite(v)?v.toFixed(2)+' : 1':'–';
+const clone=o=>JSON.parse(JSON.stringify(o));
+const cl=v=>Math.max(0,Math.min(100,+v||0));
+const KEY='sroi-cfnan-v1';
+const GR={m:['ว','g-m','วัดจริง'],l:['อ','g-l','อ้างอิง'],a:['ส','g-a','สมมติฐาน']};
+const gtag=g=>`<span class="g ${GR[g][1]}" title="${GR[g][2]}">${GR[g][0]}</span>`;
+const SHC=['#5FBF8C','#F6B562','#7FB2E0','#E58F7E','#B9A2E0','#C9D96A','#E0C9A2'];
+
+const DEF={v:1,
+ set:{rate:3.5,doMode:'svi',evalMode:false,scen:'pilot',H:5,new:[20,0,0,0,0]},
+ px:[
+  {id:'plan',cat:'รัฐ',name:'ต้นทุนการจัดทำแผนที่ประหยัดได้ต่อแห่ง',unit:'บาท/แผน',val:null,lo:null,hi:null,method:'ต้นทุนที่ประหยัดได้',g:'a',src:'คำนวณจากแท็บตัวสร้างต้นทุนแผน (สมมติฐาน รอบันทึกค่าใช้จ่ายจริงของศูนย์ป่าไม้น่าน)',url:''},
+  {id:'wage',cat:'เวลา',name:'ค่าจ้างขั้นต่ำรายวัน จังหวัดน่าน',unit:'บาท/คน-วัน',val:345,lo:300,hi:400,method:'ค่าเสียโอกาสของเวลา',g:'l',src:'ประกาศคณะกรรมการค่าจ้าง ฉบับที่ 14 มีผล 1 ก.ค. 2568 (สรุปโดย FlowAccount) ตรวจกับราชกิจจานุเบกษาก่อนใช้',url:'https://flowaccount.com/blog/minimum-wage-rate-in-thailand/'},
+  {id:'train',cat:'ทักษะ',name:'ค่าอบรมหลักสูตรเทียบเท่าต่อคน',unit:'บาท/คน',val:2000,lo:1000,hi:4000,method:'ต้นทุนทดแทน',g:'a',src:'สมมติฐาน: ค่าลงทะเบียนอบรมเชิงปฏิบัติการ 1–2 วันด้านการวางแผนจัดการทรัพยากร ให้สำรวจอัตราจริงของหน่วยงานในภาคเหนือ',url:''},
+  {id:'ntfp',cat:'ครัวเรือน',name:'มูลค่าสุทธิของป่าที่ครัวเรือนเก็บใช้',unit:'บาท/ครัวเรือน/ปี',val:6730.5,lo:895,hi:11467,method:'ราคาตลาด',g:'l',src:'Meesomkid et al. (2566) ป่าชุมชนบ้านปางสวรรค์ จ.อุทัยธานี วารสารวนศาสตร์ 42(2): 90–98; ช่วงต่ำ–สูงจากการศึกษาอื่นใน วารสารวนศาสตร์ (895 และ 11,467 บาท) · SROI Workbench ใช้ 7,061 บาท (Thammanu et al., 2021a)',url:'https://li01.tci-thaijo.org/index.php/tjf/article/download/259467/177434/1005398'},
+  {id:'carbon',cat:'ภูมิอากาศ',name:'ราคาคาร์บอนเครดิต T-VER ภาคป่าไม้',unit:'บาท/tCO₂e',val:1000,lo:300,hi:2076,method:'ราคาตลาด',g:'l',src:'อบก. สถิติซื้อขาย T-VER แบบ OTC ต.ค.–ธ.ค. 2567: ป่าไม้ 300–2,076 บาท/ตัน (รายงานโดยฐานเศรษฐกิจ) กรณีฐานใช้ค่ากลางที่ค่อนไปทางต่ำ',url:'https://www.thansettakij.com/sustainable/net-zero/618618'},
+  {id:'baht',cat:'งบประมาณ',name:'งบประมาณจากภายนอก (บาทต่อบาท)',unit:'บาท',val:1,lo:1,hi:1,method:'มูลค่าเงินโอน',g:'a',src:'เงินโอนไม่ใช่มูลค่าทางสังคมโดยตรง ใช้เฉพาะในสถานการณ์ทดสอบ และหัก displacement สูง',url:''}
+ ],
+ par:[
+  {id:'ppl',name:'คณะกรรมการที่ร่วมทำแผนต่อแห่ง',unit:'คน',val:15,lo:10,hi:25,g:'a'},
+  {id:'days',name:'วันทำงานต่อคนที่ประหยัดได้จากการใช้เกม',unit:'วัน',val:1,lo:0.5,hi:2,g:'a'},
+  {id:'trainees',name:'ตัวแทนที่ผ่านการอบรมต่อแห่ง',unit:'คน',val:2,lo:2,hi:3,g:'a'},
+  {id:'pass',name:'สัดส่วนผู้อบรมที่ทักษะผ่านเกณฑ์',unit:'สัดส่วน',val:0.8,lo:0.6,hi:0.95,g:'a'},
+  {id:'hh',name:'ครัวเรือนที่พึ่งพาป่าต่อแห่ง',unit:'ครัวเรือน',val:80,lo:40,hi:150,g:'a'},
+  {id:'ntfpGain',name:'มูลค่าของป่าที่ไม่สูญเสียจากการจัดการตามแผน',unit:'สัดส่วน',val:0.05,lo:0.02,hi:0.1,g:'a'},
+  {id:'area',name:'เนื้อที่ป่าชุมชนเฉลี่ยต่อแห่ง',unit:'ไร่',val:800,lo:300,hi:2000,g:'a'},
+  {id:'burn',name:'สัดส่วนพื้นที่เผาไหม้ต่อปี (ฐาน)',unit:'สัดส่วน',val:0.1,lo:0.05,hi:0.2,g:'a'},
+  {id:'burnRed',name:'พื้นที่เผาไหม้ที่ลดลงจากแผนป้องกันไฟ',unit:'สัดส่วน',val:0.2,lo:0.1,hi:0.4,g:'a'},
+  {id:'ef',name:'CO₂ ที่ปล่อยจากการเผาเชื้อเพลิงในป่า',unit:'tCO₂/ไร่',val:0.571,lo:0.571,hi:1.214,g:'l',src:'Himmapan, Panuthai & Tedsorn, กรมป่าไม้: สูญเสียคาร์บอน 0.973 tC/ha (ป่าเบญจพรรณ) และ 2.069 tC/ha (ป่าเต็งรัง) แปลงเป็น CO₂ × 44/12 ÷ 6.25 ไร่',url:'https://www.forest.go.th/plantationexpert/wp-content/uploads/sites/122/2025/05/การสูญเสียคาร์บอนจากการเผาในป่าเบญจพรรณและป่าเต็งรัง-1.pdf'},
+  {id:'plantRai',name:'พื้นที่ปลูกเสริมตามแผนต่อแห่ง',unit:'ไร่',val:5,lo:0,hi:15,g:'a'},
+  {id:'seq',name:'อัตรากักเก็บคาร์บอนของป่าที่ฟื้นตัว',unit:'tCO₂e/ไร่/ปี',val:0.39,lo:0.2,hi:0.6,g:'l',src:'Thammanu et al. (2021b) ป่าชุมชน จ.ลำปาง (ค่าที่ใช้ใน SROI Workbench)',url:''},
+  {id:'leverShare',name:'สัดส่วนป่าชุมชนที่ได้งบภายนอกเพิ่มเพราะแผนมีงบชัด',unit:'สัดส่วน',val:0.2,lo:0.1,hi:0.4,g:'a'},
+  {id:'leverAmt',name:'งบภายนอกที่ได้เพิ่มต่อแห่งต่อปี',unit:'บาท',val:20000,lo:10000,hi:50000,g:'a'},
+  {id:'rollout',name:'ต้นทุนขยายผลต่อป่าชุมชนแห่งใหม่ (หลังปีที่ 1)',unit:'บาท/แห่ง',val:2000,lo:1000,hi:5000,g:'a'}
+ ],
+ b:{t:{forums:2,ppl:40,meal:150,staff:2,sdays:3,perdiem:240,trips:3,fuel:1000,print:1500},g:{forums:1,ppl:40,meal:150,staff:2,sdays:1,perdiem:240,trips:1,fuel:1000,print:500}},
+ sh:[
+  {name:'ศูนย์ป่าไม้น่าน กรมป่าไม้',inc:true,why:'ภาระงานและต้นทุนการส่งเสริมการจัดทำแผนลดลงโดยตรง',how:'สัมภาษณ์เจ้าหน้าที่ บันทึกต้นทุนเวที'},
+  {name:'คณะกรรมการป่าชุมชนนำร่อง 20 แห่ง',inc:true,why:'ผู้ใช้หลัก ได้เวลาและทักษะ',how:'co-design workshop แบบสอบถามก่อน-หลัง'},
+  {name:'ครัวเรือนที่พึ่งพาป่าชุมชน',inc:true,why:'ได้ประโยชน์จากการจัดการตามแผน (ผลระยะกลาง)',how:'แบบสำรวจครัวเรือนตัวอย่างผ่านฮักเมืองน่าน'},
+  {name:'สังคม (ภูมิอากาศ)',inc:true,why:'คาร์บอนจากไฟป่าที่ลดลงและการปลูกเสริม',how:'ข้อมูลพื้นที่เผาไหม้ GISTDA แผนที่กิจกรรมจากเกม'},
+  {name:'องค์กรปกครองส่วนท้องถิ่น',inc:false,why:'ได้แผนที่มีงบชัดไปบรรจุในแผนพัฒนาท้องถิ่น แต่เป็นการโอนงบ จึงทดสอบในสถานการณ์เท่านั้น',how:'สัมภาษณ์ อปท. 3–5 แห่ง'},
+  {name:'ฮักเมืองน่าน',inc:false,why:'เป็นภาคีที่ใส่ทรัพยากร นับเป็นปัจจัยนำเข้าไม่ใช่ผู้รับผล',how:'บันทึกเวลาประสานงาน'},
+  {name:'นิสิตและอาจารย์ภาควิชานฤมิตศิลป์',inc:false,why:'ได้ประสบการณ์ แต่ไม่ใช่กลุ่มเป้าหมาย ผลไม่มีนัยสำคัญต่อข้อสรุป',how:'—'}
+ ],
+ nm:[
+  {oc:'แผนจัดการป่าชุมชนส่งทันรอบและผ่านการอนุมัติ',why:'สถานะทางกฎหมายของป่าชุมชน ไม่มีราคาเทียบเคียงที่เหมาะ',ind:'จำนวนแผนที่ได้รับอนุมัติ'},
+  {oc:'ความหลากหลายทางชีวภาพและพันธุกรรมพืชในป่าชุมชน',why:'ยังไม่มีข้อมูลฐานรายแห่ง เสี่ยงต่อการอ้างเกินจริง',ind:'ชนิดพืชพันธุกรรมที่อยู่ในแผนอนุรักษ์'},
+  {oc:'ฝุ่น PM2.5 จากไฟป่าที่ลดลง',why:'ผลกระจายทั้งจังหวัด แยกส่วนของโครงการไม่ได้ในระยะ 6 เดือน',ind:'จุดความร้อนในแนวเขตป่าชุมชน'},
+  {oc:'ความเสี่ยงผู้สูงอายุถูกกันออกจากการวางแผนเพราะใช้ดิจิทัลไม่คล่อง (ผลด้านลบ)',why:'ติดตามเชิงคุณภาพและลดความเสี่ยงด้วยโหมดเวทีที่ฉายบนจอ',ind:'สัดส่วนผู้สูงอายุที่ร่วมตัดสินใจในเวที'}
+ ],
+ oc:[
+  {id:'o1',on:true,sh:'ศูนย์ป่าไม้น่าน กรมป่าไม้',out:'เวทีเขียนแผนที่ใช้เกม',oc:'ต้นทุนการส่งเสริมการจัดทำแผนลดลง',ind:'ต้นทุนต่อแผน แบบเดิม − ใช้เกม',qf:'one',q:1,px:'plan',drv:'new',dw:20,ds:0,at:20,dr:0,st:1,dur:1,qa:''},
+  {id:'o2',on:true,sh:'คณะกรรมการป่าชุมชนนำร่อง 20 แห่ง',out:'แผนร่างจากเกม',oc:'ใช้เวลาทำแผนน้อยลง',ind:'คน-วันที่ประหยัดได้',qf:'time',q:0,px:'wage',drv:'new',dw:10,ds:0,at:20,dr:0,st:1,dur:1,qa:''},
+  {id:'o3',on:true,sh:'คณะกรรมการป่าชุมชนนำร่อง 20 แห่ง',out:'ตัวแทนผ่านการอบรม',oc:'มีทักษะวางแผนเชิงพื้นที่และมั่นใจทบทวนแผนเอง',ind:'คนที่คะแนนทักษะผ่านเกณฑ์',qf:'skill',q:0,px:'train',drv:'new',dw:10,ds:0,at:30,dr:33,st:1,dur:3,qa:''},
+  {id:'o4',on:true,sh:'ครัวเรือนที่พึ่งพาป่าชุมชน',out:'แผนอนุรักษ์และกติกาการเก็บหา',oc:'ของป่ามั่นคงขึ้นจากการจัดการตามแผน',ind:'มูลค่าของป่าที่ไม่สูญเสีย (ครัวเรือนเทียบเท่า)',qf:'ntfp',q:0,px:'ntfp',drv:'new',dw:70,ds:0,at:50,dr:0,st:2,dur:4,qa:''},
+  {id:'o5',on:true,sh:'สังคม (ภูมิอากาศ)',out:'แนวกันไฟและลาดตระเวนตามแผนที่',oc:'พื้นที่เผาไหม้ลดลง คาร์บอนไม่ถูกปล่อย',ind:'tCO₂ ที่หลีกเลี่ยงได้ต่อปี',qf:'fire',q:0,px:'carbon',drv:'new',dw:50,ds:0,at:50,dr:0,st:2,dur:4,qa:''},
+  {id:'o6',on:true,sh:'สังคม (ภูมิอากาศ)',out:'แปลงปลูกเสริมบนแผนที่',oc:'ป่าที่ปลูกเสริมกักเก็บคาร์บอน',ind:'tCO₂e ที่กักเก็บต่อปี',qf:'plant',q:0,px:'carbon',drv:'new',dw:50,ds:0,at:50,dr:0,st:2,dur:4,qa:''},
+  {id:'o7',on:false,sh:'องค์กรปกครองส่วนท้องถิ่น',out:'ตารางงบ 5 ปีจากเกม',oc:'ป่าชุมชนได้งบภายนอกเพิ่ม (leverage)',ind:'บาทที่ได้เพิ่มต่อแห่งต่อปี',qf:'lever',q:0,px:'baht',drv:'new',dw:0,ds:50,at:40,dr:0,st:2,dur:4,qa:''}
+ ],
+ inp:[
+  {name:'ทุน Environment Platform Seeding Funds 2026',kind:'เงินสด',y:0,val:300000,note:'งบโครงการ 6 เดือน'},
+  {name:'เวลาตัวแทนป่าชุมชนใน co-design workshop',kind:'ไม่ใช่ตัวเงิน',y:0,val:6900,note:'20 คน × 1 วัน × 345'},
+  {name:'เวลาตัวแทนป่าชุมชนใน workshop เขียนแผน',kind:'ไม่ใช่ตัวเงิน',y:0,val:27600,note:'40 คน × 2 วัน × 345'},
+  {name:'เวลาเจ้าหน้าที่ศูนย์ป่าไม้น่าน',kind:'ไม่ใช่ตัวเงิน',y:0,val:30000,note:'10 คน × 3 วัน × 1,000 (สมมติฐาน)'},
+  {name:'เวลาประสานงานของฮักเมืองน่านนอกงบโครงการ',kind:'ไม่ใช่ตัวเงิน',y:0,val:10000,note:'สมมติฐาน'},
+  {name:'ค่าดูแลระบบหลังจบโครงการ',kind:'เงินสด',y:1,val:6000,note:'เซิร์ฟเวอร์และโดเมน'},
+  {name:'ค่าดูแลระบบหลังจบโครงการ',kind:'เงินสด',y:2,val:6000,note:''},
+  {name:'ค่าดูแลระบบหลังจบโครงการ',kind:'เงินสด',y:3,val:6000,note:''},
+  {name:'ค่าดูแลระบบหลังจบโครงการ',kind:'เงินสด',y:4,val:6000,note:''}
+ ]};
+const QF={one:{t:'1 แผนต่อแห่ง',f:A=>1},time:{t:'คน × วันที่ประหยัด',f:A=>A('ppl')*A('days')},skill:{t:'ผู้อบรม × สัดส่วนผ่านเกณฑ์',f:A=>A('trainees')*A('pass')},ntfp:{t:'ครัวเรือน × สัดส่วนมูลค่าที่ไม่สูญเสีย',f:A=>A('hh')*A('ntfpGain')},fire:{t:'เนื้อที่ × สัดส่วนเผาไหม้ × ที่ลดลง × CO₂/ไร่',f:A=>A('area')*A('burn')*A('burnRed')*A('ef')},plant:{t:'ไร่ปลูกเสริม × อัตรากักเก็บ',f:A=>A('plantRai')*A('seq')},lever:{t:'สัดส่วนที่ได้งบ × งบต่อแห่ง',f:A=>A('leverShare')*A('leverAmt')},custom:{t:'กำหนดเอง',f:null}};
+const DP={
+ o1:{tool:'แบบบันทึกต้นทุนต่อเวที (อาหาร เบี้ยเลี้ยง น้ำมัน พิมพ์เอกสาร)',who:'ศูนย์ป่าไม้น่าน',when:'ฐาน: แผนแบบเดิม 5 แห่งย้อนหลัง (ด.1–2) · หลัง: 20 แห่งนำร่อง (ด.5–6)',n:'25 แผน',adj:'deadweight จากป่าชุมชนนอกโครงการที่ทบทวนแผนปีเดียวกัน'},
+ o2:{tool:'ใบลงทะเบียนเวที และแบบสอบถามจำนวนวันที่ใช้ทำแผน',who:'ทีมวิจัย ร่วมกับฮักเมืองน่าน',when:'ด.1–2 และ ด.5–6',n:'คณะกรรมการ 20 แห่ง',adj:'attribution ถามตรง 3 ข้อ'},
+ o3:{tool:'แบบทดสอบทักษะวางแผนเชิงพื้นที่ก่อน-หลัง และมาตรวัดความมั่นใจ 5 ระดับ',who:'ทีมวิจัย (ภาควิชาชีววิทยา + นฤมิตศิลป์)',when:'ต้นและท้าย workshop เขียนแผน ติดตาม 6 เดือน',n:'40 คน',adj:'drop-off จากการติดตามซ้ำ'},
+ o4:{tool:'แบบสำรวจครัวเรือน: ชนิด ปริมาณ และราคาของป่าที่เก็บได้',who:'ฮักเมืองน่าน',when:'ฐาน ด.1–2 · ติดตาม 12 เดือนหลังแผนอนุมัติ',n:'ครัวเรือนตัวอย่าง 10 ต่อแห่งใน 5 แห่ง',adj:'deadweight สูงเพราะแผนต้องทำอยู่แล้วตามกฎหมาย'},
+ o5:{tool:'burn scar ของ GISTDA ตัดตามแนวเขตป่าชุมชน และแนวกันไฟที่ทำจริง',who:'ผู้ช่วยวิจัย GIS',when:'ฐาน: ปี 2566–2568 · ติดตาม: หลังฤดูไฟป่า 2571',n:'20 แห่ง + เปรียบเทียบ 10 แห่ง',adj:'deadweight จากแนวโน้มของป่าชุมชนเปรียบเทียบ'},
+ o6:{tool:'แผนที่กิจกรรมที่ส่งออกจากเกม และการตรวจนับกล้าไม้รอด',who:'คณะกรรมการป่าชุมชน + ศูนย์ป่าไม้น่าน',when:'ติดตามปีละครั้ง',n:'แปลงปลูกทุกแปลง',adj:'อัตรารอดตายใช้ปรับปริมาณ'},
+ o7:{tool:'บันทึกงบที่ได้รับจาก อปท. กองทุน และภาคเอกชน',who:'แดชบอร์ดศูนย์ป่าไม้น่าน',when:'ปีละครั้ง',n:'20 แห่ง',adj:'displacement สูงเพราะเป็นการย้ายงบ'}};
+
+let S;
+const save=()=>{try{localStorage.setItem(KEY,JSON.stringify(S))}catch(e){}};
+function loadS(){try{const j=localStorage.getItem(KEY);if(j){const o=JSON.parse(j);if(o&&o.v===1)return o}}catch(e){}return clone(DEF)}
+
+const pxById=id=>S.px.find(p=>p.id===id);
+const parById=id=>S.par.find(p=>p.id===id);
+const bCost=x=>x.forums*x.ppl*x.meal+x.staff*x.sdays*x.perdiem+x.trips*x.fuel+(+x.print||0);
+function P(id,ov){if(ov&&ov.pv&&id in ov.pv)return ov.pv[id];if(id==='plan')return Math.max(0,bCost(S.b.t)-bCost(S.b.g));const p=pxById(id);return p?+p.val||0:0}
+function pRange(p){if(p.id==='plan'){const v=P('plan');return [v*0.6,v*1.4]}return [+p.lo,+p.hi]}
+function Aget(ov){return id=>{if(ov&&ov.av&&id in ov.av)return ov.av[id];const p=parById(id);return p?+p.val||0:0}}
+function qOf(o,ov){if(S.set.evalMode&&o.qa!==''&&o.qa!=null&&!(ov&&ov.noActual))return +o.qa;const f=QF[o.qf];return f&&f.f?f.f(Aget(ov)):(+o.q||0)}
+function grade(o){const p=pxById(o.px)||{g:'a'};const pg=p.g;const qm=S.set.evalMode&&o.qa!==''&&o.qa!=null;const qg=qm?'m':(o.qf==='custom'?'a':'a');const ord={m:2,l:1,a:0};return ord[pg]<=ord[qg]?pg:qg}
+function pGrade(o){return (pxById(o.px)||{g:'a'}).g}
+
+function irr(f){const at=i=>f.reduce((s,v,t)=>s+v/Math.pow(1+i,t),0);let lo=-0.99,hi=20,flo=at(lo),fhi=at(hi);if(!isFinite(flo)||!isFinite(fhi)||flo*fhi>0)return null;for(let k=0;k<200;k++){const m=(lo+hi)/2,fm=at(m);if(Math.abs(fm)<1e-7)return m;if(flo*fm<0)hi=m;else{lo=m;flo=fm}}return (lo+hi)/2}
+
+function calc(ov={}){
+ const H=S.set.H,rate=(ov.rate??S.set.rate)/100,nw=ov.new||S.set.new;
+ const by=Array(H).fill(0),rows=[];
+ for(const o of S.oc){
+  const on=(o.on||(ov.forceOn||[]).includes(o.id))&&!(ov.skipAssumed&&pGrade(o)==='a');
+  if(!on)continue;
+  const q=qOf(o,ov)*(ov.qMul??1),v=P(o.px,ov)*(ov.proxyMul??1);
+  const dw=cl(+o.dw+(ov.dwAdd||0)),at=cl(+o.at+(ov.atAdd||0)),ds=cl(o.ds),dr=cl(+o.dr+(ov.drAdd||0));
+  const base=q*v*(1-dw/100)*(1-ds/100)*(1-at/100);
+  const dur=ov.dur1?1:Math.max(0,Math.round(+o.dur)),st=Math.max(1,Math.round(+o.st)||1);
+  const ys=Array(H).fill(0);let pv=0;
+  for(let t=1;t<=H;t++){let val=0;for(let c=1;c<=t;c++){const age=t-c-(st-1);if(age<0||age>=dur)continue;const k=S.set.doMode==='svi'?age:t;val+=(+nw[c-1]||0)*base*Math.pow(1-dr/100,k)}ys[t-1]=val;by[t-1]+=val;pv+=val/Math.pow(1+rate,t)}
+  rows.push({o,q,v,base,ys,pv});
+ }
+ const cy=Array(H+1).fill(0);
+ for(const i of S.inp){const y=Math.max(0,Math.min(H,Math.round(+i.y)||0));cy[y]+=+i.val||0}
+ const roll=Aget(ov)('rollout');for(let t=2;t<=H;t++)cy[t-1]+=(+nw[t-1]||0)*roll;
+ if(ov.invMul)for(let t=0;t<=H;t++)cy[t]*=ov.invMul;
+ const pvc=cy.reduce((s,v,t)=>s+v/Math.pow(1+rate,t),0),pv=rows.reduce((s,r)=>s+r.pv,0);
+ const flows=cy.map((v,t)=>(t?by[t-1]:0)-v);
+ let cum=0,pb=null;for(let t=0;t<=H;t++){const f=flows[t]/Math.pow(1+rate,t);if(t>0&&cum<0&&cum+f>=0){pb=(t-1)+(-cum)/f;break}cum+=f}
+ return {H,rate,rows,by,cy,pv,pvc,npv:pv-pvc,ratio:pvc>0?pv/pvc:NaN,flows,irr:irr(flows),pb};
+}
+
+/* ---------- header ---------- */
+function shGroups(c){const m=new Map();for(const r of c.rows){m.set(r.o.sh,(m.get(r.o.sh)||0)+r.pv)}return [...m.entries()]}
+function renderTop(){
+ const c=calc();
+ $('#kRatio').textContent=R(c.ratio);
+ $('#kRatioTxt').textContent=Number.isFinite(c.ratio)?`ลงทุน 1 บาท สร้างคุณค่าทางสังคมประมาณ ${fmt(c.ratio,2)} บาท`:'';
+ $('#kPV').textContent=fmt(c.pv)+' บาท';$('#kIn').textContent=fmt(c.pvc)+' บาท';$('#kNPV').textContent=fmt(c.npv)+' บาท';
+ const pos=c.rows.reduce((s,r)=>s+Math.max(0,r.pv),0),ass=c.rows.filter(r=>pGrade(r.o)==='a').reduce((s,r)=>s+Math.max(0,r.pv),0);
+ $('#kAss').textContent=pos?fmt(ass/pos*100)+'%':'–';
+ const g=shGroups(c),tot=g.reduce((s,x)=>s+Math.max(0,x[1]),0)||1;
+ $('#kBar').innerHTML=g.map(([n,v],i)=>`<i style="width:${Math.max(0,v)/tot*100}%;background:${SHC[i%SHC.length]}" title="${esc(n)}">${v/tot>.09?fmt(v/tot*100)+'%':''}</i>`).join('');
+ $('#kLeg').innerHTML=g.map(([n,v],i)=>`<span><s style="background:${SHC[i%SHC.length]}"></s>${esc(n)} ${fmt(v)} บาท</span>`).join('');
+ $$('#scenSeg button').forEach(b=>b.setAttribute('aria-pressed',String(b.dataset.sc===S.set.scen)));
+ return c;
+}
+
+/* ---------- scope ---------- */
+function renderScope(){
+ $('#shBox').innerHTML=`<table class="stack"><thead><tr><th>ผู้มีส่วนได้ส่วนเสีย</th><th>นับใน SROI</th><th>เหตุผล</th><th>วิธีให้มีส่วนร่วม</th><th></th></tr></thead><tbody>${S.sh.map((s,i)=>`<tr><td><input class="w" data-p="sh.${i}.name" value="${esc(s.name)}" aria-label="ชื่อ"></td><td><input type="checkbox" data-p="sh.${i}.inc" ${s.inc?'checked':''} aria-label="นับ" style="min-height:auto"></td><td><textarea class="w" rows="2" data-p="sh.${i}.why" aria-label="เหตุผล">${esc(s.why)}</textarea></td><td><textarea class="w" rows="2" data-p="sh.${i}.how" aria-label="วิธีมีส่วนร่วม">${esc(s.how)}</textarea></td><td><button data-del="sh.${i}" aria-label="ลบ">ลบ</button></td></tr>`).join('')}</tbody></table>`;
+ $('#nmBox').innerHTML=`<table class="stack"><thead><tr><th>ผลลัพธ์</th><th>เหตุที่ยังไม่แปลงเป็นเงิน</th><th>ตัวชี้วัดที่ติดตาม</th><th></th></tr></thead><tbody>${S.nm.map((s,i)=>`<tr><td><textarea class="w" rows="2" data-p="nm.${i}.oc" aria-label="ผลลัพธ์">${esc(s.oc)}</textarea></td><td><textarea class="w" rows="2" data-p="nm.${i}.why" aria-label="เหตุผล">${esc(s.why)}</textarea></td><td><input class="w" data-p="nm.${i}.ind" value="${esc(s.ind)}" aria-label="ตัวชี้วัด"></td><td><button data-del="nm.${i}" aria-label="ลบ">ลบ</button></td></tr>`).join('')}</tbody></table>`;
+}
+
+/* ---------- impact map ---------- */
+function renderMap(){
+ const pxo=sel=>S.px.map(p=>`<option value="${p.id}" ${p.id===sel?'selected':''}>${esc(p.name)}</option>`).join('');
+ const qfo=sel=>Object.entries(QF).map(([k,v])=>`<option value="${k}" ${k===sel?'selected':''}>${esc(v.t)}</option>`).join('');
+ const n=(i,k,w)=>`<input type="number" data-p="oc.${i}.${k}" value="${esc(S.oc[i][k])}" step="${w||1}" aria-label="${k}" style="width:76px">`;
+ $('#mapBox').innerHTML=`<table><thead><tr><th>ใช้</th><th>ผู้มีส่วนได้ส่วนเสีย</th><th>ผลผลิตที่เชื่อม</th><th>ผลลัพธ์</th><th>ตัวชี้วัด</th><th>ปริมาณต่อแห่ง</th><th>ตัวแทนค่า</th><th>หลักฐาน</th><th>DW %</th><th>DS %</th><th>AT %</th><th>DO %/ปี</th><th>ปีเริ่ม</th><th>อยู่ (ปี)</th><th class="num">PV (บาท)</th><th></th></tr></thead><tbody>${S.oc.map((o,i)=>`<tr>
+ <td><input type="checkbox" data-p="oc.${i}.on" ${o.on?'checked':''} aria-label="ใช้" style="min-height:auto"></td>
+ <td><textarea rows="2" data-p="oc.${i}.sh" style="width:11em" aria-label="ผู้มีส่วนได้ส่วนเสีย">${esc(o.sh)}</textarea></td>
+ <td><textarea rows="2" data-p="oc.${i}.out" style="width:10em" aria-label="ผลผลิต">${esc(o.out)}</textarea></td>
+ <td><textarea rows="2" data-p="oc.${i}.oc" style="width:13em" aria-label="ผลลัพธ์">${esc(o.oc)}</textarea></td>
+ <td><textarea rows="2" data-p="oc.${i}.ind" style="width:11em" aria-label="ตัวชี้วัด">${esc(o.ind)}</textarea></td>
+ <td><select data-p="oc.${i}.qf" style="width:12em" aria-label="สูตรปริมาณ">${qfo(o.qf)}</select>${o.qf==='custom'?`<br><input type="number" data-p="oc.${i}.q" value="${esc(o.q)}" step="any" aria-label="ปริมาณ">`:''}<div class="small muted" id="q-${o.id}"></div>${S.set.evalMode?`<label class="small">ค่าจริง <input type="number" data-p="oc.${i}.qa" value="${esc(o.qa)}" step="any" aria-label="ค่าจริงต่อแห่ง"></label>`:''}</td>
+ <td><select data-p="oc.${i}.px" style="width:13em" aria-label="ตัวแทนค่า">${pxo(o.px)}</select><div class="small muted" id="v-${o.id}"></div></td>
+ <td id="g-${o.id}"></td>
+ <td>${n(i,'dw')}</td><td>${n(i,'ds')}</td><td>${n(i,'at')}</td><td>${n(i,'dr')}</td><td>${n(i,'st')}</td><td>${n(i,'dur')}</td>
+ <td class="num" id="pv-${o.id}"></td><td><button data-del="oc.${i}" aria-label="ลบผลลัพธ์">ลบ</button></td></tr>`).join('')}</tbody></table>`;
+ liveMap();
+}
+function liveMap(c){c=c||calc();const A=Aget();for(const o of S.oc){const r=c.rows.find(x=>x.o===o);const qe=$('#q-'+o.id);if(!qe)continue;qe.textContent='= '+fmt(qOf(o),2);$('#v-'+o.id).textContent=fmt(P(o.px),2)+' '+((pxById(o.px)||{}).unit||'');$('#g-'+o.id).innerHTML=gtag(grade(o));$('#pv-'+o.id).textContent=r?fmt(r.pv):'ไม่นับ'}}
+
+/* ---------- proxies ---------- */
+function renderPx(){
+ $('#pxBox').innerHTML=`<table class="stack"><thead><tr><th>ตัวแทนค่า</th><th>หมวด</th><th>วิธี</th><th class="num">ค่าฐาน</th><th class="num">ต่ำ</th><th class="num">สูง</th><th>หน่วย</th><th>หลักฐาน</th><th>แหล่งที่มา</th></tr></thead><tbody>${S.px.map((p,i)=>{const pl=p.id==='plan';const rg=pRange(p);return `<tr><td><b>${esc(p.name)}</b></td><td>${esc(p.cat)}</td><td>${esc(p.method)}</td>
+ <td class="num">${pl?`<span id="pxPlan">${fmt(P('plan'))}</span>`:`<input type="number" step="any" data-p="px.${i}.val" value="${esc(p.val)}" aria-label="ค่าฐาน">`}</td>
+ <td class="num">${pl?fmt(rg[0]):`<input type="number" step="any" data-p="px.${i}.lo" value="${esc(p.lo)}" aria-label="ค่าต่ำ">`}</td>
+ <td class="num">${pl?fmt(rg[1]):`<input type="number" step="any" data-p="px.${i}.hi" value="${esc(p.hi)}" aria-label="ค่าสูง">`}</td>
+ <td>${esc(p.unit)}</td><td><select data-p="px.${i}.g" aria-label="ระดับหลักฐาน">${['m','l','a'].map(g=>`<option value="${g}" ${p.g===g?'selected':''}>${GR[g][2]}</option>`).join('')}</select></td>
+ <td class="small">${esc(p.src)}${p.url?` <a href="${esc(p.url)}">แหล่งข้อมูล</a>`:''}</td></tr>`}).join('')}</tbody></table>`;
+ $('#coefBox').innerHTML=`<table class="stack"><thead><tr><th>ค่าสัมประสิทธิ์</th><th class="num">ค่าฐาน</th><th>ช่วง</th><th>แหล่งที่มา</th></tr></thead><tbody>${S.par.filter(p=>p.src).map(p=>`<tr><td>${esc(p.name)}</td><td class="num">${fmt(+p.val,3)} ${esc(p.unit)}</td><td class="num">${fmt(+p.lo,3)}–${fmt(+p.hi,3)}</td><td class="small">${esc(p.src)}${p.url?` <a href="${esc(p.url)}">แหล่งข้อมูล</a>`:''}</td></tr>`).join('')}</tbody></table>`;
+}
+
+/* ---------- builder ---------- */
+const BF=[['forums','เวทีประชาคม','ครั้ง'],['ppl','ผู้เข้าร่วมต่อเวที','คน'],['meal','ค่าอาหารและอาหารว่าง','บาท/คน/ครั้ง'],['staff','เจ้าหน้าที่','คน'],['sdays','วันลงพื้นที่ต่อคน','วัน'],['perdiem','เบี้ยเลี้ยง','บาท/วัน'],['trips','เที่ยวรถ','เที่ยว'],['fuel','น้ำมันต่อเที่ยว','บาท'],['print','พิมพ์แผนและแผนที่','บาท']];
+function renderB(){$('#bBox').innerHTML=[['t','แบบเดิม: เจ้าหน้าที่จัดเวทีและเขียนแผน'],['g','ใช้เกม: ชุมชนร่างแผนเอง เจ้าหน้าที่ตรวจ']].map(([k,h])=>`<div class="card"><h3 style="margin-top:0">${h}</h3>${BF.map(([f,l,u])=>`<label>${l} <span><input type="number" step="any" data-p="b.${k}.${f}" value="${esc(S.b[k][f])}" aria-label="${l}"> <span class="small muted">${u}</span></span></label>`).join('')}</div>`).join('');liveB()}
+function liveB(){const t=bCost(S.b.t),g=bCost(S.b.g);$('#bT').textContent=fmt(t)+' บาท';$('#bG').textContent=fmt(g)+' บาท';$('#bS').textContent=fmt(Math.max(0,t-g))+' บาท';const pp=$('#pxPlan');if(pp)pp.textContent=fmt(P('plan'))}
+
+/* ---------- model ---------- */
+function renderModel(){
+ $('#setRate').value=S.set.rate;$('#setDo').value=S.set.doMode;$('#setEval').checked=!!S.set.evalMode;
+ $('#newBox').innerHTML=`<div style="display:flex;flex-wrap:wrap;gap:10px">${S.set.new.map((v,i)=>`<label class="small">ปีที่ ${i+1}<br><input type="number" min="0" data-p="set.new.${i}" value="${esc(v)}" style="width:80px"></label>`).join('')}</div>`;
+ $('#parBox').innerHTML=`<table class="stack"><thead><tr><th>สมมติฐาน</th><th class="num">ค่าฐาน</th><th class="num">ต่ำ</th><th class="num">สูง</th><th>หน่วย</th><th>หลักฐาน</th></tr></thead><tbody>${S.par.map((p,i)=>`<tr><td>${esc(p.name)}</td><td class="num"><input type="number" step="any" data-p="par.${i}.val" value="${esc(p.val)}" aria-label="ค่าฐาน"></td><td class="num"><input type="number" step="any" data-p="par.${i}.lo" value="${esc(p.lo)}" aria-label="ต่ำ"></td><td class="num"><input type="number" step="any" data-p="par.${i}.hi" value="${esc(p.hi)}" aria-label="สูง"></td><td>${esc(p.unit)}</td><td>${gtag(p.g)}</td></tr>`).join('')}</tbody></table>`;
+ $('#inBox').innerHTML=`<table class="stack"><thead><tr><th>ปัจจัยนำเข้า</th><th>ประเภท</th><th>ปีที่</th><th class="num">บาท</th><th>ที่มาของตัวเลข</th><th></th></tr></thead><tbody>${S.inp.map((x,i)=>`<tr><td><input class="w" data-p="inp.${i}.name" value="${esc(x.name)}" aria-label="ชื่อ"></td><td><select data-p="inp.${i}.kind" aria-label="ประเภท">${['เงินสด','ไม่ใช่ตัวเงิน'].map(k=>`<option ${x.kind===k?'selected':''}>${k}</option>`).join('')}</select></td><td><input type="number" min="0" max="5" data-p="inp.${i}.y" value="${esc(x.y)}" style="width:64px" aria-label="ปี"></td><td class="num"><input type="number" step="any" data-p="inp.${i}.val" value="${esc(x.val)}" style="width:110px" aria-label="บาท"></td><td><input class="w" data-p="inp.${i}.note" value="${esc(x.note)}" aria-label="ที่มา"></td><td><button data-del="inp.${i}" aria-label="ลบ">ลบ</button></td></tr>`).join('')}</tbody></table>`;
+ liveModel();
+}
+function liveModel(c){c=c||calc();const H=c.H,yrs=[...Array(H+1).keys()],dis=t=>Math.pow(1+c.rate,t);let cum=0;
+ const row=(l,f,b)=>`<tr><td class="name">${b?'<b>'+l+'</b>':l}</td>${yrs.map(f).join('')}</tr>`,td=v=>`<td class="num">${v}</td>`;
+ $('#yrBox').innerHTML=`<table class="yt"><thead><tr><th class="name"></th>${yrs.map(t=>`<th class="num">ปีที่ ${t}</th>`).join('')}</tr></thead><tbody>
+ ${row('ป่าชุมชนใหม่ที่ใช้เกม',t=>td(t?fmt(+S.set.new[t-1]||0):'–'))}
+ ${row('ปัจจัยนำเข้า',t=>td(c.cy[t]?fmt(c.cy[t]):'–'))}
+ ${row('ผลกระทบสุทธิ',t=>td(t?fmt(c.by[t-1]):'–'))}
+ ${row('กระแสสุทธิคิดลดสะสม',t=>{cum+=c.flows[t]/dis(t);return `<td class="num" style="color:${cum<0?'var(--neg)':'var(--leaf)'}">${fmt(cum)}</td>`},1)}
+ </tbody></table><p class="small muted">IRR ทางสังคม ${c.irr==null?'–':fmt(c.irr*100,1)+'%'} · คืนทุนแบบคิดลดในปีที่ ${c.pb==null?'ยังไม่คืนทุนใน 5 ปี':fmt(c.pb,1)}</p>`;
+ const mx=Math.max(1,...c.rows.map(r=>r.pv));
+ $('#ocBars').innerHTML=c.rows.map(r=>`<div class="r"><span>${esc(r.o.oc)}</span><div class="t"><i style="width:${Math.max(0,r.pv)/mx*100}%"></i></div><span class="num">${fmt(r.pv)}</span></div>`).join('')||'<p class="muted">ยังไม่มีผลลัพธ์ที่เปิดใช้</p>';
+}
+
+/* ---------- sensitivity ---------- */
+function SC(){return [['กรณีฐาน',{}],['ตัวแทนค่า −20%',{proxyMul:.8}],['ตัวแทนค่า +20%',{proxyMul:1.2}],['Deadweight +10 จุด',{dwAdd:10}],['Attribution +10 จุด',{atAdd:10}],['Drop-off +10 จุด',{drAdd:10}],['ผลลัพธ์อยู่เพียง 1 ปี',{dur1:true}],['อัตราคิดลด +2 จุด',{rate:+S.set.rate+2}],['ปัจจัยนำเข้า +20%',{invMul:1.2}],['ตัดผลลัพธ์ที่ตัวแทนค่าเป็นสมมติฐาน',{skipAssumed:true}],['รวมงบภายนอกที่ได้เพิ่ม (leverage)',{forceOn:['o7']}],['ขยายผล 20 แห่ง/ปี',{new:[20,20,20,20,20]}],['รวมกรณีต่ำ (ปริมาณ −20%, ค่า −30%, DW/AT +10)',{qMul:.8,proxyMul:.7,dwAdd:10,atAdd:10}],['รวมกรณีสูง (ปริมาณ +20%, ค่า +30%, DW/AT −10)',{qMul:1.2,proxyMul:1.3,dwAdd:-10,atAdd:-10}]]}
+function usedPx(){return [...new Set(S.oc.filter(o=>o.on).map(o=>o.px))].map(pxById).filter(Boolean)}
+function usedPar(){const need=new Set();const src={one:[],time:['ppl','days'],skill:['trainees','pass'],ntfp:['hh','ntfpGain'],fire:['area','burn','burnRed','ef'],plant:['plantRai','seq'],lever:['leverShare','leverAmt'],custom:[]};S.oc.filter(o=>o.on).forEach(o=>(src[o.qf]||[]).forEach(k=>need.add(k)));if(S.set.new.slice(1).some(v=>+v>0))need.add('rollout');return S.par.filter(p=>need.has(p.id))}
+function renderSens(){
+ const c=calc();
+ $('#scBox').innerHTML=`<table class="stack"><thead><tr><th>สถานการณ์</th><th class="num">PV ผลกระทบ</th><th class="num">PV ปัจจัยนำเข้า</th><th class="num">NPV</th><th class="num">SROI</th></tr></thead><tbody>${SC().map(([l,ov])=>{const x=calc(ov);return `<tr><td>${esc(l)}</td><td class="num">${fmt(x.pv)}</td><td class="num">${fmt(x.pvc)}</td><td class="num">${fmt(x.npv)}</td><td class="num"><b style="color:${x.ratio<1?'var(--neg)':'var(--leaf)'}">${R(x.ratio)}${x.ratio<1?' ต่ำกว่าคุ้มทุน':''}</b></td></tr>`}).join('')}</tbody></table>`;
+ const items=[];
+ usedPx().forEach(p=>{const [lo,hi]=pRange(p);items.push([p.name,{pv:{[p.id]:lo}},{pv:{[p.id]:hi}},lo,hi])});
+ usedPar().forEach(p=>items.push([p.name,{av:{[p.id]:+p.lo}},{av:{[p.id]:+p.hi}},+p.lo,+p.hi]));
+ items.push(['อัตราคิดลด 2–6%',{rate:2},{rate:6},2,6],['Deadweight ±10 จุด',{dwAdd:10},{dwAdd:-10},'+10','−10'],['Attribution ±10 จุด',{atAdd:10},{atAdd:-10},'+10','−10']);
+ const T=items.map(([n,a,b,lv,hv])=>{const ra=calc(a).ratio,rb=calc(b).ratio;return {n,lo:Math.min(ra,rb),hi:Math.max(ra,rb),lv,hv}}).sort((x,y)=>(y.hi-y.lo)-(x.hi-x.lo));
+ const mx=Math.max(c.ratio,...T.map(t=>t.hi))*1.05||1;
+ $('#torBox').innerHTML=T.map(t=>`<div class="r"><span>${esc(t.n)}</span><div class="t"><i style="left:${t.lo/mx*100}%;width:${Math.max(.5,(t.hi-t.lo)/mx*100)}%"></i><b style="left:${c.ratio/mx*100}%"></b>${1<mx?`<b style="left:${1/mx*100}%;background:var(--neg);opacity:.6" title="1 : 1"></b>`:''}</div><span class="num">${fmt(t.lo,2)}–${fmt(t.hi,2)}</span></div>`).join('')+`<p class="small muted">เส้นดำ = กรณีฐาน ${R(c.ratio)} · เส้นแดง = คุ้มทุน 1 : 1</p>`;
+ const be=Number.isFinite(c.ratio)&&c.ratio>0?1/c.ratio:NaN;
+ const worst=T.filter(t=>t.lo<1).map(t=>t.n);
+ $('#beTxt').innerHTML=Number.isFinite(be)?(c.ratio>=1?`กรณีฐาน ${R(c.ratio)} · ตัวแทนค่าทุกตัวต้องลดลงพร้อมกัน <b>${fmt((1-be)*100)}%</b> ผลจึงจะต่ำกว่าคุ้มทุน${worst.length?` · ตัวแปรเดี่ยวที่ทำให้ต่ำกว่า 1 : 1 ได้: ${worst.map(esc).join(', ')}`:' · ไม่มีตัวแปรเดี่ยวใดที่ทำให้ต่ำกว่า 1 : 1 ภายในช่วงที่กำหนด'}`:`กรณีฐาน ${R(c.ratio)} ต่ำกว่าคุ้มทุน ตัวแทนค่าต้องเพิ่มขึ้น ${fmt((be-1)*100)}% จึงจะถึง 1 : 1`):'ยังคำนวณไม่ได้';
+}
+function tri(l,m,h){l=+l;m=+m;h=+h;if(!(h>l))return m;m=Math.min(h,Math.max(l,m));const u=Math.random(),f=(m-l)/(h-l);return u<f?l+Math.sqrt(u*(h-l)*(m-l)):h-Math.sqrt((1-u)*(h-l)*(h-m))}
+function runMC(){
+ const N=Math.max(200,Math.min(20000,+$('#mcN').value||2000)),px=usedPx(),par=usedPar(),out=[];
+ for(let k=0;k<N;k++){const ov={pv:{},av:{},dwAdd:Math.random()*20-10,atAdd:Math.random()*20-10,rate:2+Math.random()*4};
+  px.forEach(p=>{const [lo,hi]=pRange(p);ov.pv[p.id]=tri(lo,P(p.id),hi)});par.forEach(p=>{ov.av[p.id]=tri(p.lo,p.val,p.hi)});
+  const r=calc(ov).ratio;if(Number.isFinite(r))out.push(r)}
+ out.sort((a,b)=>a-b);const q=p=>out[Math.min(out.length-1,Math.floor(p*out.length))];const pOk=out.filter(r=>r>=1).length/out.length;
+ const lo=q(0),hi=q(0.995),B=30,w=(hi-lo)/B||1,h=Array(B).fill(0);out.forEach(r=>{const i=Math.min(B-1,Math.max(0,Math.floor((r-lo)/w)));h[i]++});const hm=Math.max(...h);
+ $('#mcBox').innerHTML=`<div class="grid2" style="grid-template-columns:repeat(auto-fit,minmax(min(100%,160px),1fr))"><div class="card"><span class="small muted">P10</span><div class="res">${R(q(.1))}</div></div><div class="card"><span class="small muted">มัธยฐาน</span><div class="res">${R(q(.5))}</div></div><div class="card"><span class="small muted">P90</span><div class="res">${R(q(.9))}</div></div><div class="card"><span class="small muted">โอกาสคุ้มทุน (≥ 1 : 1)</span><div class="res" style="color:${pOk<.8?'var(--neg)':'var(--leaf)'}">${fmt(pOk*100)}%</div></div></div>
+ <div class="mc" role="img" aria-label="ฮิสโทแกรมอัตราส่วน SROI จาก Monte Carlo">${h.map((v,i)=>`<i class="${lo+(i+1)*w<=1?'lo':''}" style="height:${v/hm*100}%" title="${fmt(lo+i*w,2)}–${fmt(lo+(i+1)*w,2)}: ${v} รอบ"></i>`).join('')}</div><p class="small muted">${fmt(lo,2)} ถึง ${fmt(hi,2)} · แท่งสีแดงคือรอบที่ต่ำกว่าคุ้มทุน · ${fmt(out.length)} รอบ</p>`;
+ S._mc={p10:q(.1),p50:q(.5),p90:q(.9),pOk,n:out.length};
+}
+
+/* ---------- data plan ---------- */
+function renderDP(){
+ $('#dpBox').innerHTML=`<table class="stack"><thead><tr><th>ผลลัพธ์</th><th>ตัวชี้วัด</th><th>เครื่องมือ</th><th>ผู้เก็บ</th><th>เมื่อไร</th><th>ตัวอย่าง</th><th>ใช้ปรับค่า</th></tr></thead><tbody>${S.oc.map(o=>{const d=DP[o.id]||{tool:'กำหนดเอง',who:'',when:'',n:'',adj:''};return `<tr><td>${esc(o.oc)} ${gtag(grade(o))}</td><td>${esc(o.ind)}</td><td>${esc(d.tool)}</td><td>${esc(d.who)}</td><td>${esc(d.when)}</td><td>${esc(d.n)}</td><td>${esc(d.adj)}</td></tr>`}).join('')}
+ ${S.par.filter(p=>p.g==='a').map(p=>`<tr><td class="muted">สมมติฐาน: ${esc(p.name)}</td><td>${esc(p.unit)}</td><td>${{area:'แนวเขต GIS จากศูนย์ป่าไม้น่าน',hh:'ทะเบียนครัวเรือนของคณะกรรมการ',burn:'burn scar GISTDA 2566–2568',ppl:'ทะเบียนคณะกรรมการ',days:'แบบสอบถามเวลา',rollout:'บันทึกต้นทุนการอบรมป่าชุมชนใหม่'}[p.id]||'แบบสอบถามหรือเวทียืนยันผล'}</td><td>ทีมวิจัย</td><td>ด.1–2</td><td>20 แห่ง</td><td>ค่าฐานและช่วงต่ำ–สูง</td></tr>`).join('')}</tbody></table>`;
+}
+
+/* ---------- report ---------- */
+function reportHTML(full){
+ const c=calc(),g=shGroups(c),sc=SC().map(([l,ov])=>[l,calc(ov)]),mc=S._mc;
+ const pos=c.rows.reduce((s,r)=>s+Math.max(0,r.pv),0),ass=c.rows.filter(r=>pGrade(r.o)==='a').reduce((s,r)=>s+Math.max(0,r.pv),0);
+ const tb=(h,rows)=>`<table><thead><tr>${h.map(x=>`<th>${x}</th>`).join('')}</tr></thead><tbody>${rows.map(r=>`<tr>${r.map(x=>`<td>${x}</td>`).join('')}</tr>`).join('')}</tbody></table>`;
+ const body=`<h1>รายงานการประเมินผลตอบแทนทางสังคมจากการลงทุนแบบคาดการณ์ (ex-ante SROI)</h1>
+<p><b>โครงการ</b> เกมวางแผนจัดการป่าชุมชน 5 ปี จังหวัดน่าน (Environment Platform Seeding Funds 2026) · <b>ชุดสถานการณ์</b> ${S.set.scen==='scale'?'ขยายผล':'นำร่อง 20 แห่ง'} · <b>อัตราคิดลด</b> ${fmt(+S.set.rate,1)}% · <b>ระยะประเมิน</b> ${c.H} ปี${S.set.evalMode?' · <b>โหมดประเมินผลจริง</b>':''}</p>
+<h2>สรุป</h2><p>มูลค่าปัจจุบันของผลกระทบสุทธิ ${fmt(c.pv)} บาท เทียบกับมูลค่าปัจจุบันของปัจจัยนำเข้า ${fmt(c.pvc)} บาท ได้อัตราส่วน SROI <b>${R(c.ratio)}</b> มูลค่าสุทธิ ${fmt(c.npv)} บาท ร้อยละ ${pos?fmt(ass/pos*100):'–'} ของมูลค่ามาจากตัวแทนค่าที่ยังเป็นสมมติฐาน${mc?` · Monte Carlo ${fmt(mc.n)} รอบ: มัธยฐาน ${R(mc.p50)} (P10 ${R(mc.p10)}, P90 ${R(mc.p90)}) โอกาสคุ้มทุน ${fmt(mc.pOk*100)}%`:''}</p>
+<h2>มูลค่าแยกตามผู้มีส่วนได้ส่วนเสีย</h2>${tb(['ผู้มีส่วนได้ส่วนเสีย','PV (บาท)','สัดส่วน'],g.map(([n,v])=>[esc(n),fmt(v),pos?fmt(v/pos*100)+'%':'–']))}
+<h2>ขอบเขต</h2>${tb(['ผู้มีส่วนได้ส่วนเสีย','นับ','เหตุผล','วิธีมีส่วนร่วม'],S.sh.map(s=>[esc(s.name),s.inc?'นับ':'ไม่นับ',esc(s.why),esc(s.how)]))}
+<h2>แผนที่ผลกระทบ</h2>${tb(['ผู้มีส่วนได้ส่วนเสีย','ผลลัพธ์','ตัวชี้วัด','ปริมาณ/แห่ง','ตัวแทนค่า (บาท)','DW/DS/AT/DO %','ปีเริ่ม/อยู่','PV (บาท)'],S.oc.map(o=>{const r=c.rows.find(x=>x.o===o);const p=pxById(o.px)||{};return [esc(o.sh),esc(o.oc)+(o.on?'':' (ไม่นับ)'),esc(o.ind),fmt(qOf(o),2)+'<br><small>'+esc(QF[o.qf].t)+'</small>',fmt(P(o.px),2)+' / '+esc(p.unit||''),[o.dw,o.ds,o.at,o.dr].join(' / '),o.st+' / '+o.dur,r?fmt(r.pv):'–']}))}
+<h2>ตัวแทนค่าและแหล่งที่มา</h2>${tb(['ตัวแทนค่า','ค่าฐาน','ช่วง','หลักฐาน','แหล่งที่มา'],S.px.map(p=>{const rg=pRange(p);return [esc(p.name),fmt(P(p.id),2)+' '+esc(p.unit),fmt(rg[0],2)+'–'+fmt(rg[1],2),GR[p.g][2],esc(p.src)+(p.url?` <a href="${esc(p.url)}">${esc(p.url)}</a>`:'')]}))}
+<h2>สมมติฐานเชิงปริมาณ</h2>${tb(['สมมติฐาน','ค่าฐาน','ช่วง','หน่วย','หลักฐาน'],S.par.map(p=>[esc(p.name)+(p.src?'<br><small>'+esc(p.src)+'</small>':''),fmt(+p.val,3),fmt(+p.lo,3)+'–'+fmt(+p.hi,3),esc(p.unit),GR[p.g][2]]))}
+<h2>ปัจจัยนำเข้า</h2>${tb(['รายการ','ประเภท','ปี','บาท','ที่มา'],S.inp.map(x=>[esc(x.name),esc(x.kind),x.y,fmt(+x.val),esc(x.note)]))}
+<h2>มูลค่ารายปี</h2>${tb(['ปี','ปัจจัยนำเข้า','ผลกระทบสุทธิ'],[...Array(c.H+1).keys()].map(t=>[t,fmt(c.cy[t]),t?fmt(c.by[t-1]):'–']))}
+<h2>การทดสอบความอ่อนไหว</h2>${tb(['สถานการณ์','PV ผลกระทบ','PV ปัจจัยนำเข้า','SROI'],sc.map(([l,x])=>[esc(l),fmt(x.pv),fmt(x.pvc),R(x.ratio)]))}
+<h2>ผลลัพธ์ที่ไม่แปลงเป็นเงิน</h2>${tb(['ผลลัพธ์','เหตุผล','ตัวชี้วัด'],S.nm.map(s=>[esc(s.oc),esc(s.why),esc(s.ind)]))}
+<h2>แผนเก็บข้อมูล</h2>${tb(['ผลลัพธ์','เครื่องมือ','ผู้เก็บ','เมื่อไร'],S.oc.map(o=>{const d=DP[o.id]||{};return [esc(o.oc),esc(d.tool||''),esc(d.who||''),esc(d.when||'')]}))}
+<h2>ข้อจำกัด</h2><p>เป็นการคาดการณ์ก่อนเริ่มโครงการ ปริมาณต่อแห่งส่วนใหญ่เป็นสมมติฐานที่จะแทนด้วยข้อมูลจริงในเดือนที่ 1–2 และ 5–6 ผลลัพธ์ด้านไฟป่า ของป่า และการปลูกเสริมเกิดหลังแผนได้รับอนุมัติ จึงต้องติดตามต่อหลังจบโครงการ กรณีฐานนับเฉพาะป่าชุมชนนำร่อง 20 แห่ง การขยายผลแสดงเป็นสถานการณ์แยก งบประมาณจากภายนอกเป็นเงินโอนจึงไม่นับในกรณีฐาน</p>
+<p><small>สร้างจากแบบจำลอง SROI ป่าชุมชนน่าน · วิธีคำนวณตาม A Guide to Social Return on Investment (Cabinet Office, 2012) และ Then et al. (2017)</small></p>`;
+ return full?`<!DOCTYPE html><html lang="th"><head><meta charset="utf-8"><title>รายงาน ex-ante SROI ป่าชุมชนน่าน</title><style>body{font:15px/1.6 Tahoma,'Noto Sans Thai',sans-serif;max-width:1000px;margin:24px auto;padding:0 16px;color:#17231E}h1{font-size:26px}h2{font-size:19px;margin-top:28px;border-bottom:2px solid #2F7A55}table{border-collapse:collapse;width:100%;font-size:13px}th,td{border:1px solid #ccd;padding:5px 7px;vertical-align:top;text-align:left}th{background:#EEF1EA}@media print{h2{break-after:avoid}tr{break-inside:avoid}}</style></head><body>${body}</body></html>`:body;
+}
+function renderRpt(){$('#rpt').innerHTML=reportHTML(false)}
+
+/* ---------- downloads ---------- */
+let DLP=null;const dl=()=>DLP||(DLP=(window.claude&&window.claude.use)?window.claude.use('downloads').catch(()=>null):Promise.resolve(null));
+function plainDownload(filename,data){const blob=data instanceof Uint8Array?new Blob([data],{type:'application/octet-stream'}):new Blob([data],{type:filename.endsWith('.html')?'text/html;charset=utf-8':'application/json;charset=utf-8'});const u=URL.createObjectURL(blob),a=document.createElement('a');a.href=u;a.download=filename;document.body.appendChild(a);a.click();a.remove();setTimeout(()=>URL.revokeObjectURL(u),4000)}
+async function saveFile(filename,data,label){const m=$('#dlMsg');try{const d=await dl();if(!d){plainDownload(filename,data);m.textContent='ดาวน์โหลด '+label+' แล้ว (ถ้าไม่มีไฟล์ ให้ใช้ปุ่มคัดลอกแทน)';return}await d.save({filename,data});m.textContent='บันทึก '+label+' แล้ว'}catch(e){m.textContent='ยังไม่ได้บันทึก '+label}}
+function xlsxBytes(){if(!window.XLSX)return null;const c=calc(),wb=XLSX.utils.book_new();
+ const add=(n,a)=>XLSX.utils.book_append_sheet(wb,XLSX.utils.aoa_to_sheet(a),n);
+ add('สรุป',[['ตัวชี้วัด','ค่า'],['PV ผลกระทบ',Math.round(c.pv)],['PV ปัจจัยนำเข้า',Math.round(c.pvc)],['NPV',Math.round(c.npv)],['SROI',+c.ratio.toFixed(3)],['อัตราคิดลด %',+S.set.rate],['ป่าชุมชนใหม่ต่อปี',S.set.new.join(', ')]]);
+ add('แผนที่ผลกระทบ',[['ใช้','ผู้มีส่วนได้ส่วนเสีย','ผลผลิต','ผลลัพธ์','ตัวชี้วัด','ปริมาณ/แห่ง','ตัวแทนค่า','บาท/หน่วย','DW','DS','AT','DO','ปีเริ่ม','อยู่','PV'],...S.oc.map(o=>{const r=c.rows.find(x=>x.o===o);return [o.on?'ใช่':'ไม่',o.sh,o.out,o.oc,o.ind,+qOf(o).toFixed(3),(pxById(o.px)||{}).name,+P(o.px).toFixed(2),+o.dw,+o.ds,+o.at,+o.dr,+o.st,+o.dur,r?Math.round(r.pv):0]})]);
+ add('ตัวแทนค่า',[['ตัวแทนค่า','หมวด','วิธี','ค่าฐาน','ต่ำ','สูง','หน่วย','หลักฐาน','แหล่งที่มา','ลิงก์'],...S.px.map(p=>{const rg=pRange(p);return [p.name,p.cat,p.method,P(p.id),rg[0],rg[1],p.unit,GR[p.g][2],p.src,p.url]})]);
+ add('สมมติฐาน',[['สมมติฐาน','ค่าฐาน','ต่ำ','สูง','หน่วย','หลักฐาน','แหล่งที่มา'],...S.par.map(p=>[p.name,+p.val,+p.lo,+p.hi,p.unit,GR[p.g][2],p.src||''])]);
+ add('ปัจจัยนำเข้า',[['รายการ','ประเภท','ปี','บาท','ที่มา'],...S.inp.map(x=>[x.name,x.kind,+x.y,+x.val,x.note])]);
+ add('รายปี',[['ปี','ปัจจัยนำเข้า','ผลกระทบสุทธิ','กระแสสุทธิ'],...[...Array(c.H+1).keys()].map(t=>[t,Math.round(c.cy[t]),t?Math.round(c.by[t-1]):0,Math.round(c.flows[t])])]);
+ add('ความอ่อนไหว',[['สถานการณ์','PV ผลกระทบ','PV ปัจจัยนำเข้า','SROI'],...SC().map(([l,ov])=>{const x=calc(ov);return [l,Math.round(x.pv),Math.round(x.pvc),+x.ratio.toFixed(3)]})]);
+ return new Uint8Array(XLSX.write(wb,{type:'array',bookType:'xlsx'}))}
+function tsv(){const c=calc();return [['ผู้มีส่วนได้ส่วนเสีย','ผลลัพธ์','ตัวชี้วัด','ปริมาณ/แห่ง','ตัวแทนค่า','บาท/หน่วย','DW','DS','AT','DO','ปีเริ่ม','อยู่','PV'].join('\t'),...S.oc.filter(o=>o.on).map(o=>{const r=c.rows.find(x=>x.o===o);return [o.sh,o.oc,o.ind,qOf(o).toFixed(3),(pxById(o.px)||{}).name,P(o.px).toFixed(2),o.dw,o.ds,o.at,o.dr,o.st,o.dur,r?Math.round(r.pv):0].join('\t')})].join('\n')}
+
+/* ---------- routing & events ---------- */
+const TABS=['overview','scope','impact-map','proxies','builder','model','sensitivity','data-plan','report'];
+const RENDER={scope:renderScope,'impact-map':renderMap,proxies:renderPx,builder:renderB,model:renderModel,sensitivity:()=>{renderSens();if(!S._mc)runMC();else runMC()},'data-plan':renderDP,report:renderRpt};
+let cur='overview';
+function route(){const h=location.hash.slice(1);cur=TABS.includes(h)?h:'overview';TABS.forEach(t=>{$('#'+t).hidden=t!==cur});$$('nav.tabs a').forEach(a=>a.setAttribute('aria-current',a.getAttribute('href')==='#'+cur?'page':'false'));(RENDER[cur]||(()=>{}))()}
+function setPath(path,val){const k=path.split('.');let o=S;for(let i=0;i<k.length-1;i++)o=o[k[i]];o[k[k.length-1]]=val}
+function live(){const c=renderTop();if(cur==='impact-map')liveMap(c);if(cur==='builder')liveB();if(cur==='model')liveModel(c);save();window.claude?.hot?.snapshot?.(()=>S)}
+let st=null;
+document.addEventListener('input',e=>{const el=e.target;const p=el.dataset&&el.dataset.p;if(!p)return;let v=el.type==='checkbox'?el.checked:el.type==='number'?(el.value===''?'':+el.value):el.value;setPath(p,v);
+ if(p==='set.evalMode'||/^oc\.\d+\.(qf|px)$/.test(p)){live();if(cur==='impact-map')renderMap();return}
+ live();if(cur==='sensitivity'){clearTimeout(st);st=setTimeout(renderSens,300)}if(cur==='report'){clearTimeout(st);st=setTimeout(renderRpt,300)}});
+document.addEventListener('change',e=>{if(e.target.dataset&&e.target.dataset.p&&e.target.tagName==='SELECT'){const p=e.target.dataset.p;setPath(p,e.target.value);live();if(/^oc\./.test(p)&&cur==='impact-map')renderMap();if(cur==='proxies')renderPx()}});
+document.addEventListener('click',e=>{const b=e.target.closest('button');if(!b)return;
+ if(b.dataset.del){const [k,i]=b.dataset.del.split('.');S[k].splice(+i,1);live();route();return}
+ if(b.dataset.sc){S.set.scen=b.dataset.sc;S.set.new=b.dataset.sc==='scale'?[20,20,20,20,20]:[20,0,0,0,0];live();route();return}
+ const id=b.id;
+ if(id==='addSh'){S.sh.push({name:'',inc:true,why:'',how:''});renderScope()}
+ if(id==='addNm'){S.nm.push({oc:'',why:'',ind:''});renderScope()}
+ if(id==='addOc'){S.oc.push({id:'c'+Date.now().toString(36),on:true,sh:'',out:'',oc:'ผลลัพธ์ใหม่',ind:'',qf:'custom',q:1,px:'wage',drv:'new',dw:20,ds:0,at:20,dr:0,st:1,dur:1,qa:''});live();renderMap()}
+ if(id==='addIn'){S.inp.push({name:'',kind:'เงินสด',y:0,val:0,note:''});renderModel()}
+ if(id==='mcRun')runMC();
+ if(id==='dlHtml')saveFile('รายงาน_ex-ante_SROI_ป่าชุมชนน่าน.html',reportHTML(true),'รายงาน');
+ if(id==='dlXlsx'){const x=xlsxBytes();if(x)saveFile('SROI_ป่าชุมชนน่าน.xlsx',x,'Excel');else $('#dlMsg').textContent='ยังโหลดตัวสร้าง Excel ไม่สำเร็จ'}
+ if(id==='dlJson'){const o=clone(S);delete o._mc;saveFile('SROI_ป่าชุมชนน่าน_model.json',JSON.stringify(o,null,1),'แบบจำลอง')}
+ if(id==='cpTsv'){navigator.clipboard.writeText(tsv()).then(()=>$('#dlMsg').textContent='คัดลอกแล้ว วางใน Excel หรือ Google Sheets ได้').catch(()=>$('#dlMsg').textContent='คัดลอกไม่สำเร็จ')}
+ if(id==='reset'){if(b.dataset.ok){S=clone(DEF);delete b.dataset.ok;b.textContent='คืนค่าตั้งต้น';live();route()}else{b.dataset.ok='1';b.textContent='กดอีกครั้งเพื่อยืนยัน'}}
+});
+$('#upJson').addEventListener('change',e=>{const f=e.target.files[0];if(!f)return;f.text().then(t=>{const o=JSON.parse(t);if(!o||o.v!==1||!Array.isArray(o.oc))throw 0;S=o;live();route();$('#dlMsg').textContent='เปิดแบบจำลองแล้ว'}).catch(()=>$('#dlMsg').textContent='ไฟล์นี้ไม่ใช่แบบจำลองที่ใช้ได้')});
+addEventListener('hashchange',route);
+
+function start(d){S=(d&&d.v===1&&Array.isArray(d.oc))?d:loadS();delete S._mc;renderTop();route();window.claude?.hot?.snapshot?.(()=>S)}
+window.claude?.hot?.ready?window.claude.hot.ready(start):start(window.claude?.hot?.data??{});
+}
+</script>
+</body>
+</html>
