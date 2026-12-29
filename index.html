@@ -54,7 +54,7 @@ th{font-family:'Bai Jamjuree',sans-serif;font-weight:600;background:var(--sunk);
 <div class="wrap">
 <h1>SROI ป่าชุมชนน่าน</h1>
 <p>แบบจำลองผลตอบแทนทางสังคมจากการลงทุนแบบคาดการณ์ (ex-ante) ของโครงการเกมวางแผนจัดการป่าชุมชน 5 ปี · ต่อยอดจาก SROI Workbench และ SROI Workbook SMART4CLNR</p>
-<div class="row" style="display:flex;flex-wrap:wrap;gap:10px;align-items:center"><span class="small">ชุดสถานการณ์</span><div class="seg" id="scenSeg" role="group" aria-label="ชุดสถานการณ์"><button data-sc="pilot" aria-pressed="true">นำร่อง 20 แห่ง (กรณีฐาน)</button><button data-sc="scale" aria-pressed="false">ขยายผล 20 แห่ง/ปี</button></div></div>
+<div class="row" style="display:flex;flex-wrap:wrap;gap:10px;align-items:center"><span class="small">ชุดสถานการณ์</span><div class="seg" id="scenSeg" role="group" aria-label="ชุดสถานการณ์"><button data-sc="pilot" aria-pressed="true">นำร่อง 20 แห่ง (กรณีฐาน)</button><button data-sc="scale" aria-pressed="false">ขยายผล 20 แห่ง/ปี</button><button data-sc="nan3m" aria-pressed="false">ทั้งจังหวัดน่าน 305 แห่ง (3 เดือนหลังจบโครงการ)</button></div></div>
 <div class="kpis">
 <div class="kpi big"><span>อัตราส่วน SROI</span><b id="kRatio">–</b><span id="kRatioTxt"></span></div>
 <div class="kpi"><span>มูลค่าปัจจุบันของผลกระทบ</span><b id="kPV">–</b></div>
@@ -220,7 +220,7 @@ const GR={m:['ว','g-m','วัดจริง'],l:['อ','g-l','อ้าง�
 const gtag=g=>`<span class="g ${GR[g][1]}" title="${GR[g][2]}">${GR[g][0]}</span>`;
 const SHC=['#5FBF8C','#F6B562','#7FB2E0','#E58F7E','#B9A2E0','#C9D96A','#E0C9A2'];
 
-const DEF={v:1,
+const DEF={v:2,
  set:{rate:3.5,doMode:'svi',evalMode:false,scen:'pilot',H:5,new:[20,0,0,0,0]},
  px:[
   {id:'plan',cat:'รัฐ',name:'ต้นทุนการจัดทำแผนที่ประหยัดได้ต่อแห่ง',unit:'บาท/แผน',val:null,lo:null,hi:null,method:'ต้นทุนที่ประหยัดได้',g:'a',src:'คำนวณจากแท็บตัวสร้างต้นทุนแผน (สมมติฐาน รอบันทึกค่าใช้จ่ายจริงของศูนย์ป่าไม้น่าน)',url:''},
@@ -228,7 +228,11 @@ const DEF={v:1,
   {id:'train',cat:'ทักษะ',name:'ค่าอบรมหลักสูตรเทียบเท่าต่อคน',unit:'บาท/คน',val:2000,lo:1000,hi:4000,method:'ต้นทุนทดแทน',g:'a',src:'สมมติฐาน: ค่าลงทะเบียนอบรมเชิงปฏิบัติการ 1–2 วันด้านการวางแผนจัดการทรัพยากร ให้สำรวจอัตราจริงของหน่วยงานในภาคเหนือ',url:''},
   {id:'ntfp',cat:'ครัวเรือน',name:'มูลค่าสุทธิของป่าที่ครัวเรือนเก็บใช้',unit:'บาท/ครัวเรือน/ปี',val:6730.5,lo:895,hi:11467,method:'ราคาตลาด',g:'l',src:'Meesomkid et al. (2566) ป่าชุมชนบ้านปางสวรรค์ จ.อุทัยธานี วารสารวนศาสตร์ 42(2): 90–98; ช่วงต่ำ–สูงจากการศึกษาอื่นใน วารสารวนศาสตร์ (895 และ 11,467 บาท) · SROI Workbench ใช้ 7,061 บาท (Thammanu et al., 2021a)',url:'https://li01.tci-thaijo.org/index.php/tjf/article/download/259467/177434/1005398'},
   {id:'carbon',cat:'ภูมิอากาศ',name:'ราคาคาร์บอนเครดิต T-VER ภาคป่าไม้',unit:'บาท/tCO₂e',val:1000,lo:300,hi:2076,method:'ราคาตลาด',g:'l',src:'อบก. สถิติซื้อขาย T-VER แบบ OTC ต.ค.–ธ.ค. 2567: ป่าไม้ 300–2,076 บาท/ตัน (รายงานโดยฐานเศรษฐกิจ) กรณีฐานใช้ค่ากลางที่ค่อนไปทางต่ำ',url:'https://www.thansettakij.com/sustainable/net-zero/618618'},
-  {id:'baht',cat:'งบประมาณ',name:'งบประมาณจากภายนอก (บาทต่อบาท)',unit:'บาท',val:1,lo:1,hi:1,method:'มูลค่าเงินโอน',g:'a',src:'เงินโอนไม่ใช่มูลค่าทางสังคมโดยตรง ใช้เฉพาะในสถานการณ์ทดสอบ และหัก displacement สูง',url:''}
+  {id:'app',cat:'รัฐ',name:'ค่าจ้างพัฒนาเว็บแอปเทียบเท่าพร้อมดูแลระบบ',unit:'บาท/ระบบ',val:500000,lo:350000,hi:800000,method:'ต้นทุนทดแทน',g:'l',src:'ประมาณจากอัตราค่าตอบแทนบุคลากรในราคากลางงานจ้างพัฒนาและปรับปรุงระบบ Online Financial Literacy ธนาคารออมสิน: Project Manager 14,383 บาท/วัน × 10 วัน + Web Developer 5,350.50 บาท/วัน × 44 วัน + UX/UI Designer 2,477 บาท/วัน × 24 วัน + Tester 9,158 บาท/วัน × 8 วัน ≈ 512,000 บาท (ไม่รวมเครื่องแม่ข่าย) ควรเทียบกับราคากลางงานจ้างพัฒนาระบบของกรมป่าไม้ในระบบ e-GP',url:'https://www.gsb.or.th/media/2023/09/ราคากลาง-OFL.pdf'},
+  {id:'km',cat:'การเดินทาง',name:'ค่าชดเชยรถยนต์ส่วนบุคคล',unit:'บาท/กม.',val:4,lo:3,hi:5,method:'อัตราทางราชการ',g:'l',src:'ระเบียบกระทรวงการคลังว่าด้วยการเบิกค่าใช้จ่ายในการเดินทางไปราชการ: รถยนต์ส่วนบุคคล กิโลเมตรละ 4 บาท (สรุปโดยคณะบริหารธุรกิจ เศรษฐศาสตร์และการสื่อสาร ม.นเรศวร)',url:'https://bec.nu.ac.th/2015/download_doc/20240318155300.pdf'},
+  {id:'lodge',cat:'การเดินทาง',name:'ค่าที่พักต่อคนต่อคืน',unit:'บาท/คน/คืน',val:800,lo:600,hi:1000,method:'อัตราทางราชการ',g:'l',src:'อัตราค่าเช่าที่พักเหมาจ่ายในประเทศ 800 บาท/วัน/คน (ตำแหน่งระดับปฏิบัติการ) อัตราฝึกอบรมบุคคลภายนอกปรับใหม่ตามหนังสือกระทรวงการคลัง กค 0408.4/ว246 ลงวันที่ 31 ต.ค. 2568 ตรวจอีกครั้งก่อนใช้',url:'https://epo16.pcd.go.th/files/com_knowledge/2015-05/20150512_inrirhhl.docx'},
+  {id:'forest',cat:'ระบบนิเวศ',name:'มูลค่าทรัพยากรป่าไม้ต่อไร่ (อัตราเหมาจ่ายเดิม)',unit:'บาท/ไร่',val:150000,lo:50000,hi:150000,method:'มูลค่าความเสียหายทดแทน',g:'a',src:'อัตราเหมาจ่าย 150,000 บาท/ไร่ ที่หน่วยงานรัฐเคยใช้เรียกค่าเสียหายคดีบุกรุกป่า ถูกวิจารณ์ว่าสูงเกินจริงเพราะไม่ดูชนิดป่าและสภาพต้นไม้ และต่อมาปรับวิธีคิดใหม่ (Bangkok Post) จึงใช้เป็นเพดานบน ควรแทนด้วยค่าจากแบบจำลองค่าเสียหายฉบับปรับปรุงหรือการประเมินมูลค่าป่าชุมชนในภาคเหนือ',url:'https://www.bangkokpost.com/thailand/general/709756/climate-justice-packs-punch'},
+ {id:'baht',cat:'งบประมาณ',name:'งบประมาณจากภายนอก (บาทต่อบาท)',unit:'บาท',val:1,lo:1,hi:1,method:'มูลค่าเงินโอน',g:'a',src:'เงินโอนไม่ใช่มูลค่าทางสังคมโดยตรง ใช้เฉพาะในสถานการณ์ทดสอบ และหัก displacement สูง',url:''}
  ],
  par:[
   {id:'ppl',name:'คณะกรรมการที่ร่วมทำแผนต่อแห่ง',unit:'คน',val:15,lo:10,hi:25,g:'a'},
@@ -237,7 +241,7 @@ const DEF={v:1,
   {id:'pass',name:'สัดส่วนผู้อบรมที่ทักษะผ่านเกณฑ์',unit:'สัดส่วน',val:0.8,lo:0.6,hi:0.95,g:'a'},
   {id:'hh',name:'ครัวเรือนที่พึ่งพาป่าต่อแห่ง',unit:'ครัวเรือน',val:80,lo:40,hi:150,g:'a'},
   {id:'ntfpGain',name:'มูลค่าของป่าที่ไม่สูญเสียจากการจัดการตามแผน',unit:'สัดส่วน',val:0.05,lo:0.02,hi:0.1,g:'a'},
-  {id:'area',name:'เนื้อที่ป่าชุมชนเฉลี่ยต่อแห่ง',unit:'ไร่',val:800,lo:300,hi:2000,g:'a'},
+  {id:'area',name:'เนื้อที่ป่าชุมชนเฉลี่ยต่อแห่ง',unit:'ไร่',val:609,lo:256,hi:1000,g:'l',src:'ฐานข้อมูลป่าชุมชนน่าน 305 แห่ง (เฉลี่ย 609 ไร่ มัธยฐาน 256 ไร่)'},
   {id:'burn',name:'สัดส่วนพื้นที่เผาไหม้ต่อปี (ฐาน)',unit:'สัดส่วน',val:0.1,lo:0.05,hi:0.2,g:'a'},
   {id:'burnRed',name:'พื้นที่เผาไหม้ที่ลดลงจากแผนป้องกันไฟ',unit:'สัดส่วน',val:0.2,lo:0.1,hi:0.4,g:'a'},
   {id:'ef',name:'CO₂ ที่ปล่อยจากการเผาเชื้อเพลิงในป่า',unit:'tCO₂/ไร่',val:0.571,lo:0.571,hi:1.214,g:'l',src:'Himmapan, Panuthai & Tedsorn, กรมป่าไม้: สูญเสียคาร์บอน 0.973 tC/ha (ป่าเบญจพรรณ) และ 2.069 tC/ha (ป่าเต็งรัง) แปลงเป็น CO₂ × 44/12 ÷ 6.25 ไร่',url:'https://www.forest.go.th/plantationexpert/wp-content/uploads/sites/122/2025/05/การสูญเสียคาร์บอนจากการเผาในป่าเบญจพรรณและป่าเต็งรัง-1.pdf'},
@@ -245,10 +249,19 @@ const DEF={v:1,
   {id:'seq',name:'อัตรากักเก็บคาร์บอนของป่าที่ฟื้นตัว',unit:'tCO₂e/ไร่/ปี',val:0.39,lo:0.2,hi:0.6,g:'l',src:'Thammanu et al. (2021b) ป่าชุมชน จ.ลำปาง (ค่าที่ใช้ใน SROI Workbench)',url:''},
   {id:'leverShare',name:'สัดส่วนป่าชุมชนที่ได้งบภายนอกเพิ่มเพราะแผนมีงบชัด',unit:'สัดส่วน',val:0.2,lo:0.1,hi:0.4,g:'a'},
   {id:'leverAmt',name:'งบภายนอกที่ได้เพิ่มต่อแห่งต่อปี',unit:'บาท',val:20000,lo:10000,hi:50000,g:'a'},
-  {id:'rollout',name:'ต้นทุนขยายผลต่อป่าชุมชนแห่งใหม่ (หลังปีที่ 1)',unit:'บาท/แห่ง',val:2000,lo:1000,hi:5000,g:'a'}
+  {id:'rollout',name:'ต้นทุนขยายผลต่อป่าชุมชนแห่งใหม่ (นอกเหนือ 20 แห่งนำร่อง)',unit:'บาท/แห่ง',val:2000,lo:1000,hi:5000,g:'a'},
+  {id:'rollTime',name:'เวลาตัวแทนและเจ้าหน้าที่ที่ใส่เพิ่มต่อแห่งที่ขยายผล (ไม่ใช่ตัวเงิน)',unit:'บาท/แห่ง',val:1190,lo:800,hi:2500,g:'a',src:'ตัวแทน 2 คน × 1 วัน × 345 + เจ้าหน้าที่ 0.5 วัน × 1,000'},
+  {id:'pProc',name:'โอกาสที่ศูนย์ป่าไม้ต้องจัดจ้างระบบเทียบเท่าเองถ้าไม่มีโครงการ',unit:'สัดส่วน',val:0.5,lo:0.25,hi:0.8,g:'a'},
+  {id:'tDays',name:'วันเข้าเมืองที่ลดลงต่อรอบแผน (เวทีกลาง 3 วัน เหลือตรวจแผน 1 วัน)',unit:'วัน',val:2,lo:1,hi:3,g:'a'},
+  {id:'tReps',name:'ตัวแทนที่เดินทางต่อป่าชุมชน (รถ 1 คันต่อป่า)',unit:'คน',val:3,lo:2,hi:5,g:'a'},
+  {id:'dNear',name:'ระยะทางถนนเฉลี่ยถึงตัวเมืองน่าน (ป่าที่ไป-กลับวันเดียวได้)',unit:'กม.',val:42.2,lo:35,hi:65,g:'l',src:'คำนวณจากพิกัดป่าชุมชน 305 แห่ง (72 ตำบล 14 อำเภอ) ระยะเส้นตรง × 1.4 สำหรับถนนภูเขา'},
+  {id:'farShare',name:'สัดส่วนป่าที่ไกลเกิน 80 กม. ต้องค้างคืน',unit:'สัดส่วน',val:0.318,lo:0.2,hi:0.45,g:'l',src:'97 จาก 305 แห่ง จากการคำนวณเดียวกัน'},
+  {id:'dp',name:'ความเสี่ยงถูกเพิกถอนที่ลดลงเพราะส่งแผนครบและทันกำหนด',unit:'สัดส่วน',val:0.0025,lo:0.001,hi:0.01,g:'a',src:'สมมติฐาน: แผนครั้งแรกไม่ส่งตามกำหนดถูกเพิกถอนทันที (มาตรา 102) ส่วนแผนต่ออายุไม่มีการเพิกถอนอัตโนมัติ แต่อธิบดีเพิกถอนได้ตามมาตรา 78 จึงใช้ค่าต่ำ'},
+  {id:'lossSh',name:'สัดส่วนมูลค่าป่าที่ชุมชนสูญเสียถ้าถูกเพิกถอน',unit:'สัดส่วน',val:0.2,lo:0.1,hi:0.4,g:'a',src:'สมมติฐาน: ป่ายังเป็นป่าของรัฐ แต่ชุมชนเสียสิทธิใช้ประโยชน์และการจัดการ'}
  ],
  b:{t:{forums:2,ppl:40,meal:150,staff:2,sdays:3,perdiem:240,trips:3,fuel:1000,print:1500},g:{forums:1,ppl:40,meal:150,staff:2,sdays:1,perdiem:240,trips:1,fuel:1000,print:500}},
  sh:[
+  {name:'คณะกรรมการป่าชุมชน',inc:true,why:'ค่าเดินทางและที่พักเข้าเมืองเพื่อเขียนแผนลดลง',how:'บันทึกระยะทางและจำนวนวันเดินทางก่อน-หลัง'},
   {name:'ศูนย์ป่าไม้น่าน กรมป่าไม้',inc:true,why:'ภาระงานและต้นทุนการส่งเสริมการจัดทำแผนลดลงโดยตรง',how:'สัมภาษณ์เจ้าหน้าที่ บันทึกต้นทุนเวที'},
   {name:'คณะกรรมการป่าชุมชนนำร่อง 20 แห่ง',inc:true,why:'ผู้ใช้หลัก ได้เวลาและทักษะ',how:'co-design workshop แบบสอบถามก่อน-หลัง'},
   {name:'ครัวเรือนที่พึ่งพาป่าชุมชน',inc:true,why:'ได้ประโยชน์จากการจัดการตามแผน (ผลระยะกลาง)',how:'แบบสำรวจครัวเรือนตัวอย่างผ่านฮักเมืองน่าน'},
@@ -258,7 +271,7 @@ const DEF={v:1,
   {name:'นิสิตและอาจารย์ภาควิชานฤมิตศิลป์',inc:false,why:'ได้ประสบการณ์ แต่ไม่ใช่กลุ่มเป้าหมาย ผลไม่มีนัยสำคัญต่อข้อสรุป',how:'—'}
  ],
  nm:[
-  {oc:'แผนจัดการป่าชุมชนส่งทันรอบและผ่านการอนุมัติ',why:'สถานะทางกฎหมายของป่าชุมชน ไม่มีราคาเทียบเคียงที่เหมาะ',ind:'จำนวนแผนที่ได้รับอนุมัติ'},
+  {oc:'แผนจัดการป่าชุมชนส่งทันรอบและผ่านการอนุมัติ',why:'แปลงเป็นเงินบางส่วนแล้วใน o11 (ความเสี่ยงถูกเพิกถอน) ส่วนคุณค่าทางสิทธิชุมชนยังไม่แปลงเป็นเงิน',ind:'จำนวนแผนที่ได้รับอนุมัติ'},
   {oc:'ความหลากหลายทางชีวภาพและพันธุกรรมพืชในป่าชุมชน',why:'ยังไม่มีข้อมูลฐานรายแห่ง เสี่ยงต่อการอ้างเกินจริง',ind:'ชนิดพืชพันธุกรรมที่อยู่ในแผนอนุรักษ์'},
   {oc:'ฝุ่น PM2.5 จากไฟป่าที่ลดลง',why:'ผลกระจายทั้งจังหวัด แยกส่วนของโครงการไม่ได้ในระยะ 6 เดือน',ind:'จุดความร้อนในแนวเขตป่าชุมชน'},
   {oc:'ความเสี่ยงผู้สูงอายุถูกกันออกจากการวางแผนเพราะใช้ดิจิทัลไม่คล่อง (ผลด้านลบ)',why:'ติดตามเชิงคุณภาพและลดความเสี่ยงด้วยโหมดเวทีที่ฉายบนจอ',ind:'สัดส่วนผู้สูงอายุที่ร่วมตัดสินใจในเวที'}
@@ -270,7 +283,11 @@ const DEF={v:1,
   {id:'o4',on:true,sh:'ครัวเรือนที่พึ่งพาป่าชุมชน',out:'แผนอนุรักษ์และกติกาการเก็บหา',oc:'ของป่ามั่นคงขึ้นจากการจัดการตามแผน',ind:'มูลค่าของป่าที่ไม่สูญเสีย (ครัวเรือนเทียบเท่า)',qf:'ntfp',q:0,px:'ntfp',drv:'new',dw:70,ds:0,at:50,dr:0,st:2,dur:4,qa:''},
   {id:'o5',on:true,sh:'สังคม (ภูมิอากาศ)',out:'แนวกันไฟและลาดตระเวนตามแผนที่',oc:'พื้นที่เผาไหม้ลดลง คาร์บอนไม่ถูกปล่อย',ind:'tCO₂ ที่หลีกเลี่ยงได้ต่อปี',qf:'fire',q:0,px:'carbon',drv:'new',dw:50,ds:0,at:50,dr:0,st:2,dur:4,qa:''},
   {id:'o6',on:true,sh:'สังคม (ภูมิอากาศ)',out:'แปลงปลูกเสริมบนแผนที่',oc:'ป่าที่ปลูกเสริมกักเก็บคาร์บอน',ind:'tCO₂e ที่กักเก็บต่อปี',qf:'plant',q:0,px:'carbon',drv:'new',dw:50,ds:0,at:50,dr:0,st:2,dur:4,qa:''},
-  {id:'o7',on:false,sh:'องค์กรปกครองส่วนท้องถิ่น',out:'ตารางงบ 5 ปีจากเกม',oc:'ป่าชุมชนได้งบภายนอกเพิ่ม (leverage)',ind:'บาทที่ได้เพิ่มต่อแห่งต่อปี',qf:'lever',q:0,px:'baht',drv:'new',dw:0,ds:50,at:40,dr:0,st:2,dur:4,qa:''}
+  {id:'o8',on:true,sh:'คณะกรรมการป่าชุมชน',out:'ร่างแผนในหมู่บ้านด้วยเกม เข้าเมืองเฉพาะวันตรวจแผน',oc:'ค่าเดินทางเข้าเมืองลดลง',ind:'กม.ที่ไม่ต้องเดินทาง (ป่าที่ไป-กลับวันเดียว)',qf:'km',q:0,px:'km',drv:'new',dw:20,ds:0,at:10,dr:0,st:1,dur:1,qa:''},
+  {id:'o9',on:true,sh:'คณะกรรมการป่าชุมชน',out:'ร่างแผนในหมู่บ้านด้วยเกม เข้าเมืองเฉพาะวันตรวจแผน',oc:'ค่าที่พักลดลง (ป่าที่อยู่ไกล)',ind:'คน-คืนที่ไม่ต้องค้าง',qf:'nights',q:0,px:'lodge',drv:'new',dw:20,ds:0,at:10,dr:0,st:1,dur:1,qa:''},
+  {id:'o10',on:true,fixed:true,sh:'ศูนย์ป่าไม้น่าน กรมป่าไม้',out:'เว็บแอปทำแผนพร้อมใช้และดูแลต่อ',oc:'ไม่ต้องจัดจ้างพัฒนาระบบเทียบเท่า',ind:'ระบบ 1 ระบบ (นับครั้งเดียว)',qf:'app',q:0,px:'app',drv:'new',dw:0,ds:0,at:20,dr:0,st:1,dur:1,qa:''},
+  {id:'o11',on:true,sh:'ครัวเรือนที่พึ่งพาป่าชุมชน',out:'แผนครบถ้วนส่งทันกำหนด',oc:'ความเสี่ยงสูญเสียสิทธิจัดการป่าชุมชนลดลง',ind:'ไร่เทียบเท่าที่ไม่สูญเสีย (ค่าคาดหมาย)',qf:'revoke',q:0,px:'forest',drv:'new',dw:0,ds:0,at:30,dr:0,st:1,dur:1,qa:''},
+ {id:'o7',on:false,sh:'องค์กรปกครองส่วนท้องถิ่น',out:'ตารางงบ 5 ปีจากเกม',oc:'ป่าชุมชนได้งบภายนอกเพิ่ม (leverage)',ind:'บาทที่ได้เพิ่มต่อแห่งต่อปี',qf:'lever',q:0,px:'baht',drv:'new',dw:0,ds:50,at:40,dr:0,st:2,dur:4,qa:''}
  ],
  inp:[
   {name:'ทุน Environment Platform Seeding Funds 2026',kind:'เงินสด',y:0,val:300000,note:'งบโครงการ 6 เดือน'},
@@ -283,7 +300,7 @@ const DEF={v:1,
   {name:'ค่าดูแลระบบหลังจบโครงการ',kind:'เงินสด',y:3,val:6000,note:''},
   {name:'ค่าดูแลระบบหลังจบโครงการ',kind:'เงินสด',y:4,val:6000,note:''}
  ]};
-const QF={one:{t:'1 แผนต่อแห่ง',f:A=>1},time:{t:'คน × วันที่ประหยัด',f:A=>A('ppl')*A('days')},skill:{t:'ผู้อบรม × สัดส่วนผ่านเกณฑ์',f:A=>A('trainees')*A('pass')},ntfp:{t:'ครัวเรือน × สัดส่วนมูลค่าที่ไม่สูญเสีย',f:A=>A('hh')*A('ntfpGain')},fire:{t:'เนื้อที่ × สัดส่วนเผาไหม้ × ที่ลดลง × CO₂/ไร่',f:A=>A('area')*A('burn')*A('burnRed')*A('ef')},plant:{t:'ไร่ปลูกเสริม × อัตรากักเก็บ',f:A=>A('plantRai')*A('seq')},lever:{t:'สัดส่วนที่ได้งบ × งบต่อแห่ง',f:A=>A('leverShare')*A('leverAmt')},custom:{t:'กำหนดเอง',f:null}};
+const QF={one:{t:'1 แผนต่อแห่ง',f:A=>1},time:{t:'คน × วันที่ประหยัด',f:A=>A('ppl')*A('days')},skill:{t:'ผู้อบรม × สัดส่วนผ่านเกณฑ์',f:A=>A('trainees')*A('pass')},ntfp:{t:'ครัวเรือน × สัดส่วนมูลค่าที่ไม่สูญเสีย',f:A=>A('hh')*A('ntfpGain')},fire:{t:'เนื้อที่ × สัดส่วนเผาไหม้ × ที่ลดลง × CO₂/ไร่',f:A=>A('area')*A('burn')*A('burnRed')*A('ef')},plant:{t:'ไร่ปลูกเสริม × อัตรากักเก็บ',f:A=>A('plantRai')*A('seq')},lever:{t:'สัดส่วนที่ได้งบ × งบต่อแห่ง',f:A=>A('leverShare')*A('leverAmt')},app:{t:'โอกาสต้องจัดจ้างเอง (นับครั้งเดียว ไม่ขึ้นกับจำนวนป่า)',f:A=>A('pProc')},km:{t:'(1 − สัดส่วนป่าไกล) × วันที่ลด × 2 × ระยะทาง',f:A=>(1-A('farShare'))*A('tDays')*2*A('dNear')},nights:{t:'สัดส่วนป่าไกล × ตัวแทน × คืนที่ลด',f:A=>A('farShare')*A('tReps')*A('tDays')},revoke:{t:'เนื้อที่ × ความเสี่ยงที่ลดลง × สัดส่วนที่สูญเสีย',f:A=>A('area')*A('dp')*A('lossSh')},custom:{t:'กำหนดเอง',f:null}};
 const DP={
  o1:{tool:'แบบบันทึกต้นทุนต่อเวที (อาหาร เบี้ยเลี้ยง น้ำมัน พิมพ์เอกสาร)',who:'ศูนย์ป่าไม้น่าน',when:'ฐาน: แผนแบบเดิม 5 แห่งย้อนหลัง (ด.1–2) · หลัง: 20 แห่งนำร่อง (ด.5–6)',n:'25 แผน',adj:'deadweight จากป่าชุมชนนอกโครงการที่ทบทวนแผนปีเดียวกัน'},
  o2:{tool:'ใบลงทะเบียนเวที และแบบสอบถามจำนวนวันที่ใช้ทำแผน',who:'ทีมวิจัย ร่วมกับฮักเมืองน่าน',when:'ด.1–2 และ ด.5–6',n:'คณะกรรมการ 20 แห่ง',adj:'attribution ถามตรง 3 ข้อ'},
@@ -295,7 +312,7 @@ const DP={
 
 let S;
 const save=()=>{try{localStorage.setItem(KEY,JSON.stringify(S))}catch(e){}};
-function loadS(){try{const j=localStorage.getItem(KEY);if(j){const o=JSON.parse(j);if(o&&o.v===1)return o}}catch(e){}return clone(DEF)}
+function loadS(){try{const j=localStorage.getItem(KEY);if(j){const o=JSON.parse(j);if(o&&o.v===2)return o;if(o&&o.v===1){const d=clone(DEF);for(const k of ['px','par','oc','sh']){const have=new Set((o[k]||[]).map(x=>x.id||x.name));for(const x of d[k])if(!have.has(x.id||x.name))o[k].push(x)}const a=o.par.find(p=>p.id==='area');if(a&&a.val===800)Object.assign(a,d.par.find(p=>p.id==='area'));o.v=2;return o}}}catch(e){}return clone(DEF)}
 
 const pxById=id=>S.px.find(p=>p.id===id);
 const parById=id=>S.par.find(p=>p.id===id);
@@ -320,12 +337,12 @@ function calc(ov={}){
   const base=q*v*(1-dw/100)*(1-ds/100)*(1-at/100);
   const dur=ov.dur1?1:Math.max(0,Math.round(+o.dur)),st=Math.max(1,Math.round(+o.st)||1);
   const ys=Array(H).fill(0);let pv=0;
-  for(let t=1;t<=H;t++){let val=0;for(let c=1;c<=t;c++){const age=t-c-(st-1);if(age<0||age>=dur)continue;const k=S.set.doMode==='svi'?age:t;val+=(+nw[c-1]||0)*base*Math.pow(1-dr/100,k)}ys[t-1]=val;by[t-1]+=val;pv+=val/Math.pow(1+rate,t)}
+  for(let t=1;t<=H;t++){let val=0;if(o.fixed){const age=t-st;if(age>=0&&age<dur)val=base*Math.pow(1-dr/100,age);ys[t-1]=val;by[t-1]+=val;pv+=val/Math.pow(1+rate,t);continue}for(let c=1;c<=t;c++){const age=t-c-(st-1);if(age<0||age>=dur)continue;const k=S.set.doMode==='svi'?age:t;val+=(+nw[c-1]||0)*base*Math.pow(1-dr/100,k)}ys[t-1]=val;by[t-1]+=val;pv+=val/Math.pow(1+rate,t)}
   rows.push({o,q,v,base,ys,pv});
  }
  const cy=Array(H+1).fill(0);
  for(const i of S.inp){const y=Math.max(0,Math.min(H,Math.round(+i.y)||0));cy[y]+=+i.val||0}
- const roll=Aget(ov)('rollout');for(let t=2;t<=H;t++)cy[t-1]+=(+nw[t-1]||0)*roll;
+ const roll=Aget(ov)('rollout')+Aget(ov)('rollTime');cy[0]+=Math.max(0,(+nw[0]||0)-20)*roll;for(let t=2;t<=H;t++)cy[t-1]+=(+nw[t-1]||0)*roll;
  if(ov.invMul)for(let t=0;t<=H;t++)cy[t]*=ov.invMul;
  const pvc=cy.reduce((s,v,t)=>s+v/Math.pow(1+rate,t),0),pv=rows.reduce((s,r)=>s+r.pv,0);
  const flows=cy.map((v,t)=>(t?by[t-1]:0)-v);
@@ -454,7 +471,7 @@ function reportHTML(full){
  const pos=c.rows.reduce((s,r)=>s+Math.max(0,r.pv),0),ass=c.rows.filter(r=>pGrade(r.o)==='a').reduce((s,r)=>s+Math.max(0,r.pv),0);
  const tb=(h,rows)=>`<table><thead><tr>${h.map(x=>`<th>${x}</th>`).join('')}</tr></thead><tbody>${rows.map(r=>`<tr>${r.map(x=>`<td>${x}</td>`).join('')}</tr>`).join('')}</tbody></table>`;
  const body=`<h1>รายงานการประเมินผลตอบแทนทางสังคมจากการลงทุนแบบคาดการณ์ (ex-ante SROI)</h1>
-<p><b>โครงการ</b> เกมวางแผนจัดการป่าชุมชน 5 ปี จังหวัดน่าน (Environment Platform Seeding Funds 2026) · <b>ชุดสถานการณ์</b> ${S.set.scen==='scale'?'ขยายผล':'นำร่อง 20 แห่ง'} · <b>อัตราคิดลด</b> ${fmt(+S.set.rate,1)}% · <b>ระยะประเมิน</b> ${c.H} ปี${S.set.evalMode?' · <b>โหมดประเมินผลจริง</b>':''}</p>
+<p><b>โครงการ</b> เกมวางแผนจัดการป่าชุมชน 5 ปี จังหวัดน่าน (Environment Platform Seeding Funds 2026) · <b>ชุดสถานการณ์</b> ${S.set.scen==='scale'?'ขยายผล':S.set.scen==='nan3m'?'ทั้งจังหวัดน่าน 305 แห่ง ภายใน 3 เดือนหลังจบโครงการ':'นำร่อง 20 แห่ง'} · <b>อัตราคิดลด</b> ${fmt(+S.set.rate,1)}% · <b>ระยะประเมิน</b> ${c.H} ปี${S.set.evalMode?' · <b>โหมดประเมินผลจริง</b>':''}</p>
 <h2>สรุป</h2><p>มูลค่าปัจจุบันของผลกระทบสุทธิ ${fmt(c.pv)} บาท เทียบกับมูลค่าปัจจุบันของปัจจัยนำเข้า ${fmt(c.pvc)} บาท ได้อัตราส่วน SROI <b>${R(c.ratio)}</b> มูลค่าสุทธิ ${fmt(c.npv)} บาท ร้อยละ ${pos?fmt(ass/pos*100):'–'} ของมูลค่ามาจากตัวแทนค่าที่ยังเป็นสมมติฐาน${mc?` · Monte Carlo ${fmt(mc.n)} รอบ: มัธยฐาน ${R(mc.p50)} (P10 ${R(mc.p10)}, P90 ${R(mc.p90)}) โอกาสคุ้มทุน ${fmt(mc.pOk*100)}%`:''}</p>
 <h2>มูลค่าแยกตามผู้มีส่วนได้ส่วนเสีย</h2>${tb(['ผู้มีส่วนได้ส่วนเสีย','PV (บาท)','สัดส่วน'],g.map(([n,v])=>[esc(n),fmt(v),pos?fmt(v/pos*100)+'%':'–']))}
 <h2>ขอบเขต</h2>${tb(['ผู้มีส่วนได้ส่วนเสีย','นับ','เหตุผล','วิธีมีส่วนร่วม'],S.sh.map(s=>[esc(s.name),s.inc?'นับ':'ไม่นับ',esc(s.why),esc(s.how)]))}
@@ -502,7 +519,7 @@ document.addEventListener('input',e=>{const el=e.target;const p=el.dataset&&el.d
 document.addEventListener('change',e=>{if(e.target.dataset&&e.target.dataset.p&&e.target.tagName==='SELECT'){const p=e.target.dataset.p;setPath(p,e.target.value);live();if(/^oc\./.test(p)&&cur==='impact-map')renderMap();if(cur==='proxies')renderPx()}});
 document.addEventListener('click',e=>{const b=e.target.closest('button');if(!b)return;
  if(b.dataset.del){const [k,i]=b.dataset.del.split('.');S[k].splice(+i,1);live();route();return}
- if(b.dataset.sc){S.set.scen=b.dataset.sc;S.set.new=b.dataset.sc==='scale'?[20,20,20,20,20]:[20,0,0,0,0];live();route();return}
+ if(b.dataset.sc){S.set.scen=b.dataset.sc;S.set.new=b.dataset.sc==='scale'?[20,20,20,20,20]:b.dataset.sc==='nan3m'?[305,0,0,0,0]:[20,0,0,0,0];live();route();return}
  const id=b.id;
  if(id==='addSh'){S.sh.push({name:'',inc:true,why:'',how:''});renderScope()}
  if(id==='addNm'){S.nm.push({oc:'',why:'',ind:''});renderScope()}
