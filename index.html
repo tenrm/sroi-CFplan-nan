@@ -4,7 +4,7 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>SROI ป่าชุมชนน่าน</title>
-<meta name="claude:search" content="แบบจำลองและแนวทางวิเคราะห์ผลตอบแทนทางสังคมจากการลงทุน (SROI) ของโครงการเกมวางแผนจัดการป่าชุมชน 5 ปี ผู้ใช้ปรับตัวแทนค่าทางการเงิน สมมติฐาน และตัวปรับค่า แล้วดูอัตราส่วน SROI ความอ่อนไหว Monte Carlo แผนเก็บข้อมูล และรายงานที่ดาวน์โหลดได้ หน้าตาเป็นเครื่องมือคำนวณโทนเขียวป่าพร้อมแท็บและตาราง คล้าย SROI workbook หรือ impact map calculator">
+<meta name="claude:search" content="แบบจำลองและแนวทางวิเคราะห์ผลตอบแทนทางสังคมจากการลงทุน (SROI) ของโครงการสื่อช่วยวางแผนจัดการป่าชุมชนอย่างมีส่วนร่วม 5 ปี ผู้ใช้ปรับตัวแทนค่าทางการเงิน สมมติฐาน และตัวปรับค่า แล้วดูอัตราส่วน SROI ความอ่อนไหว Monte Carlo แผนเก็บข้อมูล และรายงานที่ดาวน์โหลดได้ หน้าตาเป็นเครื่องมือคำนวณโทนเขียวป่าพร้อมแท็บและตาราง คล้าย SROI workbook หรือ impact map calculator">
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Anuphan:wght@400;500;600&family=Bai+Jamjuree:wght@500;600;700&display=swap">
@@ -53,7 +53,7 @@ th{font-family:'Bai Jamjuree',sans-serif;font-weight:600;background:var(--sunk);
 <header class="band top">
 <div class="wrap">
 <h1>SROI ป่าชุมชนน่าน</h1>
-<p>แบบจำลองผลตอบแทนทางสังคมจากการลงทุนแบบคาดการณ์ (ex-ante) ของโครงการเกมวางแผนจัดการป่าชุมชน 5 ปี · ต่อยอดจาก SROI Workbench และ SROI Workbook SMART4CLNR</p>
+<p>แบบจำลองผลตอบแทนทางสังคมจากการลงทุนแบบคาดการณ์ (ex-ante) ของโครงการสื่อช่วยวางแผนจัดการป่าชุมชนอย่างมีส่วนร่วม 5 ปี · ต่อยอดจาก SROI Workbench และ SROI Workbook SMART4CLNR</p>
 <div class="row" style="display:flex;flex-wrap:wrap;gap:10px;align-items:center"><span class="small">ชุดสถานการณ์</span><div class="seg" id="scenSeg" role="group" aria-label="ชุดสถานการณ์"><button data-sc="pilot" aria-pressed="true">นำร่อง 20 แห่ง (กรณีฐาน)</button><button data-sc="scale" aria-pressed="false">ขยายผล 20 แห่ง/ปี</button><button data-sc="nan3m" aria-pressed="false">ทั้งจังหวัดน่าน 305 แห่ง (3 เดือนหลังจบโครงการ)</button></div></div>
 <div class="kpis">
 <div class="kpi big"><span>อัตราส่วน SROI</span><b id="kRatio">–</b><span id="kRatioTxt"></span></div>
@@ -471,7 +471,7 @@ function reportHTML(full){
  const pos=c.rows.reduce((s,r)=>s+Math.max(0,r.pv),0),ass=c.rows.filter(r=>pGrade(r.o)==='a').reduce((s,r)=>s+Math.max(0,r.pv),0);
  const tb=(h,rows)=>`<table><thead><tr>${h.map(x=>`<th>${x}</th>`).join('')}</tr></thead><tbody>${rows.map(r=>`<tr>${r.map(x=>`<td>${x}</td>`).join('')}</tr>`).join('')}</tbody></table>`;
  const body=`<h1>รายงานการประเมินผลตอบแทนทางสังคมจากการลงทุนแบบคาดการณ์ (ex-ante SROI)</h1>
-<p><b>โครงการ</b> เกมวางแผนจัดการป่าชุมชน 5 ปี จังหวัดน่าน (Environment Platform Seeding Funds 2026) · <b>ชุดสถานการณ์</b> ${S.set.scen==='scale'?'ขยายผล':S.set.scen==='nan3m'?'ทั้งจังหวัดน่าน 305 แห่ง ภายใน 3 เดือนหลังจบโครงการ':'นำร่อง 20 แห่ง'} · <b>อัตราคิดลด</b> ${fmt(+S.set.rate,1)}% · <b>ระยะประเมิน</b> ${c.H} ปี${S.set.evalMode?' · <b>โหมดประเมินผลจริง</b>':''}</p>
+<p><b>โครงการ</b> สื่อช่วยวางแผนจัดการป่าชุมชนอย่างมีส่วนร่วม 5 ปี จังหวัดน่าน (Environment Platform Seeding Funds 2026) · <b>ชุดสถานการณ์</b> ${S.set.scen==='scale'?'ขยายผล':S.set.scen==='nan3m'?'ทั้งจังหวัดน่าน 305 แห่ง ภายใน 3 เดือนหลังจบโครงการ':'นำร่อง 20 แห่ง'} · <b>อัตราคิดลด</b> ${fmt(+S.set.rate,1)}% · <b>ระยะประเมิน</b> ${c.H} ปี${S.set.evalMode?' · <b>โหมดประเมินผลจริง</b>':''}</p>
 <h2>สรุป</h2><p>มูลค่าปัจจุบันของผลกระทบสุทธิ ${fmt(c.pv)} บาท เทียบกับมูลค่าปัจจุบันของปัจจัยนำเข้า ${fmt(c.pvc)} บาท ได้อัตราส่วน SROI <b>${R(c.ratio)}</b> มูลค่าสุทธิ ${fmt(c.npv)} บาท ร้อยละ ${pos?fmt(ass/pos*100):'–'} ของมูลค่ามาจากตัวแทนค่าที่ยังเป็นสมมติฐาน${mc?` · Monte Carlo ${fmt(mc.n)} รอบ: มัธยฐาน ${R(mc.p50)} (P10 ${R(mc.p10)}, P90 ${R(mc.p90)}) โอกาสคุ้มทุน ${fmt(mc.pOk*100)}%`:''}</p>
 <h2>มูลค่าแยกตามผู้มีส่วนได้ส่วนเสีย</h2>${tb(['ผู้มีส่วนได้ส่วนเสีย','PV (บาท)','สัดส่วน'],g.map(([n,v])=>[esc(n),fmt(v),pos?fmt(v/pos*100)+'%':'–']))}
 <h2>ขอบเขต</h2>${tb(['ผู้มีส่วนได้ส่วนเสีย','นับ','เหตุผล','วิธีมีส่วนร่วม'],S.sh.map(s=>[esc(s.name),s.inc?'นับ':'ไม่นับ',esc(s.why),esc(s.how)]))}
