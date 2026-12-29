@@ -121,7 +121,7 @@ nav.tabs a[aria-current=page]{background:var(--forest);color:#fff}
 
 <section id="impact-map" class="band" hidden><div class="wrap">
 <h2>แผนที่ผลกระทบ: ปริมาณ × ตัวแทนค่า แล้วหักส่วนที่ไม่ใช่ผลของโครงการ</h2>
-<p>ปริมาณต่อแห่งคำนวณจากสมมติฐานในแท็บสมมติฐานและผล “ตัวขับ” บอกว่าผลลัพธ์เกิดกับป่าชุมชนรุ่นที่เริ่มใช้เกมในปีนั้นเท่านั้น หรือเกิดซ้ำทุกปีตลอดอายุแผน · ปีเริ่ม 2 หมายถึงเกิดหลังแผนได้รับอนุมัติและเริ่มปฏิบัติ</p>
+<p>ปริมาณต่อแห่งคำนวณจากสมมติฐานในแท็บสมมติฐานและผล “ตัวขับ” บอกว่าผลลัพธ์เกิดกับป่าชุมชนรุ่นที่เริ่มใช้สื่อในปีนั้นเท่านั้น หรือเกิดซ้ำทุกปีตลอดอายุแผน · ปีเริ่ม 2 หมายถึงเกิดหลังแผนได้รับอนุมัติและเริ่มปฏิบัติ</p>
 <div class="scroll" id="mapBox"></div>
 <p style="display:flex;flex-wrap:wrap;gap:8px"><button id="addOc">เพิ่มผลลัพธ์ (ปริมาณกำหนดเอง)</button></p>
 <div class="note small"><b>แนวทางกำหนดตัวปรับค่า</b> Deadweight: สัดส่วนที่จะเกิดอยู่แล้วแม้ไม่มีโครงการ เทียบกับป่าชุมชนที่ทำแผนแบบเดิม · Displacement: สัดส่วนที่เพียงย้ายประโยชน์จากที่อื่น · Attribution: สัดส่วนที่เกิดจากผู้อื่น เช่น ศูนย์ป่าไม้น่าน ฮักเมืองน่าน อปท. ถามตรงจากผู้มีส่วนได้ส่วนเสีย · Drop-off: ผลลัพธ์ลดลงปีละกี่เปอร์เซ็นต์ · ปัดเป็นช่วง 10% ถ้ายังไม่มีข้อมูลที่ดีกว่า และไม่ปรับขึ้น</div>
@@ -139,10 +139,10 @@ nav.tabs a[aria-current=page]{background:var(--forest);color:#fff}
 
 <style>.bgrid{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,360px),1fr));gap:20px}.bgrid label{display:flex;justify-content:space-between;gap:12px;align-items:center;padding:6px 0;border-bottom:1px solid var(--line)}.res{font-family:'Bai Jamjuree',sans-serif;font-size:28px;font-variant-numeric:tabular-nums}</style>
 <section id="builder" class="band" hidden><div class="wrap">
-<h2>ต้นทุนการจัดทำแผนต่อป่าชุมชน: แบบเดิมเทียบกับใช้เกม</h2>
+<h2>ต้นทุนการจัดทำแผนต่อป่าชุมชน: แบบเดิมเทียบกับใช้สื่อ</h2>
 <p>ผลต่างของสองคอลัมน์คือตัวแทนค่า “ต้นทุนการจัดทำแผนที่ประหยัดได้ต่อแห่ง” ซึ่งแผนที่ผลกระทบใช้อัตโนมัติ ค่าตั้งต้นเป็นสมมติฐาน ให้แทนด้วยบันทึกค่าใช้จ่ายจริงของศูนย์ป่าไม้น่านในเดือนที่ 1–2</p>
 <div class="bgrid" id="bBox"></div>
-<div class="card" style="margin-top:18px;display:flex;flex-wrap:wrap;gap:28px;align-items:baseline"><div><span class="muted small">แบบเดิม</span><div class="res" id="bT">–</div></div><div><span class="muted small">ใช้เกม</span><div class="res" id="bG">–</div></div><div><span class="muted small">ประหยัดได้ต่อแผน</span><div class="res" id="bS" style="color:var(--acc)">–</div></div></div>
+<div class="card" style="margin-top:18px;display:flex;flex-wrap:wrap;gap:28px;align-items:baseline"><div><span class="muted small">แบบเดิม</span><div class="res" id="bT">–</div></div><div><span class="muted small">ใช้สื่อ</span><div class="res" id="bG">–</div></div><div><span class="muted small">ประหยัดได้ต่อแผน</span><div class="res" id="bS" style="color:var(--acc)">–</div></div></div>
 </div></section>
 
 <style>.yt td,.yt th{white-space:nowrap}.bars{display:grid;gap:8px}.bars .r{display:grid;grid-template-columns:minmax(0,11em) minmax(0,1fr) 8em;gap:10px;align-items:center;font-size:14px}.bars .t{height:22px;background:var(--sunk);border-radius:4px;position:relative}.bars .t i{position:absolute;top:0;bottom:0;left:0;background:var(--leaf);border-radius:4px}</style>
@@ -154,7 +154,7 @@ nav.tabs a[aria-current=page]{background:var(--forest);color:#fff}
 <p><label>วิธีคิด drop-off <select id="setDo" data-p="set.doMode"><option value="svi">ตามอายุผลลัพธ์ (คู่มือ SROI)</option><option value="smart">นับจากปีที่ 1 (SMART4CLNR)</option></select></label></p>
 <p><label><input type="checkbox" id="setEval" data-p="set.evalMode" style="min-height:auto"> โหมดประเมินผลจริง (ใช้ค่าที่วัดได้แทนค่าคาดการณ์)</label></p>
 <p class="small muted">ระยะประเมิน 5 ปี เท่ากับอายุแผนจัดการป่าชุมชน ต้นทุนคิดที่ปี 0 ผลกระทบเริ่มปีที่ 1</p></div>
-<div class="card"><h3 style="margin-top:0">ป่าชุมชนที่เริ่มใช้เกมในแต่ละปี</h3><div id="newBox"></div><p class="small muted">หลังปีที่ 1 ป่าชุมชนใหม่แต่ละแห่งมีต้นทุนขยายผลตามสมมติฐาน “ต้นทุนขยายผลต่อแห่ง” ซึ่งรวมในปัจจัยนำเข้าอัตโนมัติ</p></div>
+<div class="card"><h3 style="margin-top:0">ป่าชุมชนที่เริ่มใช้สื่อในแต่ละปี</h3><div id="newBox"></div><p class="small muted">หลังปีที่ 1 ป่าชุมชนใหม่แต่ละแห่งมีต้นทุนขยายผลตามสมมติฐาน “ต้นทุนขยายผลต่อแห่ง” ซึ่งรวมในปัจจัยนำเข้าอัตโนมัติ</p></div>
 </div>
 <h3>สมมติฐานเชิงปริมาณ</h3>
 <p class="small muted">ค่าต่ำ–สูงใช้ใน tornado และ Monte Carlo · ทุกค่าที่เป็นสมมติฐานมีวิธีเก็บข้อมูลในแท็บแผนเก็บข้อมูล</p>
@@ -188,8 +188,8 @@ nav.tabs a[aria-current=page]{background:var(--forest);color:#fff}
 <div class="scroll" id="dpBox"></div>
 <h3>ชุดคำถามสำหรับตัวปรับค่า</h3>
 <div class="grid2">
-<div class="card"><h3 style="margin-top:0">Attribution (ถามคณะกรรมการและเจ้าหน้าที่)</h3><ol class="small"><li>การเปลี่ยนแปลงนี้เกิดขึ้นกับท่านมากน้อยเพียงใด (0–10)</li><li>นอกจากเกมนี้ มีใคร/อะไรอีกบ้างที่ทำให้เกิดการเปลี่ยนแปลงนี้</li><li>ถ้าให้คะแนนรวม 100 ส่วน ส่วนที่มาจากเกมและเวทีของโครงการคือกี่ส่วน</li></ol><p class="small muted">attribution = 100 − ค่าเฉลี่ยข้อ 3 ปัดเป็นช่วง 10%</p></div>
-<div class="card"><h3 style="margin-top:0">Deadweight (ใช้กลุ่มเปรียบเทียบ)</h3><ol class="small"><li>ป่าชุมชนนอกโครงการ 5–10 แห่งที่ทบทวนแผนในปีเดียวกัน ใช้เวลาและต้นทุนเท่าไร</li><li>ถ้าไม่มีเกม ท่านคิดว่าจะทำแผนได้ครบถ้วนเท่านี้หรือไม่ (ได้แน่ / อาจได้ / ไม่ได้)</li><li>สัดส่วนพื้นที่เผาไหม้ของป่าชุมชนเปรียบเทียบ จากข้อมูล burn scar ของ GISTDA</li></ol><p class="small muted">deadweight = การเปลี่ยนแปลงของกลุ่มเปรียบเทียบ ÷ การเปลี่ยนแปลงของกลุ่มโครงการ</p></div>
+<div class="card"><h3 style="margin-top:0">Attribution (ถามคณะกรรมการและเจ้าหน้าที่)</h3><ol class="small"><li>การเปลี่ยนแปลงนี้เกิดขึ้นกับท่านมากน้อยเพียงใด (0–10)</li><li>นอกจากสื่อนี้ มีใคร/อะไรอีกบ้างที่ทำให้เกิดการเปลี่ยนแปลงนี้</li><li>ถ้าให้คะแนนรวม 100 ส่วน ส่วนที่มาจากสื่อและเวทีของโครงการคือกี่ส่วน</li></ol><p class="small muted">attribution = 100 − ค่าเฉลี่ยข้อ 3 ปัดเป็นช่วง 10%</p></div>
+<div class="card"><h3 style="margin-top:0">Deadweight (ใช้กลุ่มเปรียบเทียบ)</h3><ol class="small"><li>ป่าชุมชนนอกโครงการ 5–10 แห่งที่ทบทวนแผนในปีเดียวกัน ใช้เวลาและต้นทุนเท่าไร</li><li>ถ้าไม่มีสื่อ ท่านคิดว่าจะทำแผนได้ครบถ้วนเท่านี้หรือไม่ (ได้แน่ / อาจได้ / ไม่ได้)</li><li>สัดส่วนพื้นที่เผาไหม้ของป่าชุมชนเปรียบเทียบ จากข้อมูล burn scar ของ GISTDA</li></ol><p class="small muted">deadweight = การเปลี่ยนแปลงของกลุ่มเปรียบเทียบ ÷ การเปลี่ยนแปลงของกลุ่มโครงการ</p></div>
 </div>
 </div></section>
 
@@ -236,7 +236,7 @@ const DEF={v:2,
  ],
  par:[
   {id:'ppl',name:'คณะกรรมการที่ร่วมทำแผนต่อแห่ง',unit:'คน',val:15,lo:10,hi:25,g:'a'},
-  {id:'days',name:'วันทำงานต่อคนที่ประหยัดได้จากการใช้เกม',unit:'วัน',val:1,lo:0.5,hi:2,g:'a'},
+  {id:'days',name:'วันทำงานต่อคนที่ประหยัดได้จากการใช้สื่อ',unit:'วัน',val:1,lo:0.5,hi:2,g:'a'},
   {id:'trainees',name:'ตัวแทนที่ผ่านการอบรมต่อแห่ง',unit:'คน',val:2,lo:2,hi:3,g:'a'},
   {id:'pass',name:'สัดส่วนผู้อบรมที่ทักษะผ่านเกณฑ์',unit:'สัดส่วน',val:0.8,lo:0.6,hi:0.95,g:'a'},
   {id:'hh',name:'ครัวเรือนที่พึ่งพาป่าต่อแห่ง',unit:'ครัวเรือน',val:80,lo:40,hi:150,g:'a'},
@@ -265,7 +265,7 @@ const DEF={v:2,
   {name:'ศูนย์ป่าไม้น่าน กรมป่าไม้',inc:true,why:'ภาระงานและต้นทุนการส่งเสริมการจัดทำแผนลดลงโดยตรง',how:'สัมภาษณ์เจ้าหน้าที่ บันทึกต้นทุนเวที'},
   {name:'คณะกรรมการป่าชุมชนนำร่อง 20 แห่ง',inc:true,why:'ผู้ใช้หลัก ได้เวลาและทักษะ',how:'co-design workshop แบบสอบถามก่อน-หลัง'},
   {name:'ครัวเรือนที่พึ่งพาป่าชุมชน',inc:true,why:'ได้ประโยชน์จากการจัดการตามแผน (ผลระยะกลาง)',how:'แบบสำรวจครัวเรือนตัวอย่างผ่านฮักเมืองน่าน'},
-  {name:'สังคม (ภูมิอากาศ)',inc:true,why:'คาร์บอนจากไฟป่าที่ลดลงและการปลูกเสริม',how:'ข้อมูลพื้นที่เผาไหม้ GISTDA แผนที่กิจกรรมจากเกม'},
+  {name:'สังคม (ภูมิอากาศ)',inc:true,why:'คาร์บอนจากไฟป่าที่ลดลงและการปลูกเสริม',how:'ข้อมูลพื้นที่เผาไหม้ GISTDA แผนที่กิจกรรมจากสื่อ'},
   {name:'องค์กรปกครองส่วนท้องถิ่น',inc:false,why:'ได้แผนที่มีงบชัดไปบรรจุในแผนพัฒนาท้องถิ่น แต่เป็นการโอนงบ จึงทดสอบในสถานการณ์เท่านั้น',how:'สัมภาษณ์ อปท. 3–5 แห่ง'},
   {name:'ฮักเมืองน่าน',inc:false,why:'เป็นภาคีที่ใส่ทรัพยากร นับเป็นปัจจัยนำเข้าไม่ใช่ผู้รับผล',how:'บันทึกเวลาประสานงาน'},
   {name:'นิสิตและอาจารย์ภาควิชานฤมิตศิลป์',inc:false,why:'ได้ประสบการณ์ แต่ไม่ใช่กลุ่มเป้าหมาย ผลไม่มีนัยสำคัญต่อข้อสรุป',how:'—'}
@@ -277,17 +277,17 @@ const DEF={v:2,
   {oc:'ความเสี่ยงผู้สูงอายุถูกกันออกจากการวางแผนเพราะใช้ดิจิทัลไม่คล่อง (ผลด้านลบ)',why:'ติดตามเชิงคุณภาพและลดความเสี่ยงด้วยโหมดเวทีที่ฉายบนจอ',ind:'สัดส่วนผู้สูงอายุที่ร่วมตัดสินใจในเวที'}
  ],
  oc:[
-  {id:'o1',on:true,sh:'ศูนย์ป่าไม้น่าน กรมป่าไม้',out:'เวทีเขียนแผนที่ใช้เกม',oc:'ต้นทุนการส่งเสริมการจัดทำแผนลดลง',ind:'ต้นทุนต่อแผน แบบเดิม − ใช้เกม',qf:'one',q:1,px:'plan',drv:'new',dw:20,ds:0,at:20,dr:0,st:1,dur:1,qa:''},
-  {id:'o2',on:true,sh:'คณะกรรมการป่าชุมชนนำร่อง 20 แห่ง',out:'แผนร่างจากเกม',oc:'ใช้เวลาทำแผนน้อยลง',ind:'คน-วันที่ประหยัดได้',qf:'time',q:0,px:'wage',drv:'new',dw:10,ds:0,at:20,dr:0,st:1,dur:1,qa:''},
+  {id:'o1',on:true,sh:'ศูนย์ป่าไม้น่าน กรมป่าไม้',out:'เวทีเขียนแผนที่ใช้สื่อ',oc:'ต้นทุนการส่งเสริมการจัดทำแผนลดลง',ind:'ต้นทุนต่อแผน แบบเดิม − ใช้สื่อ',qf:'one',q:1,px:'plan',drv:'new',dw:20,ds:0,at:20,dr:0,st:1,dur:1,qa:''},
+  {id:'o2',on:true,sh:'คณะกรรมการป่าชุมชนนำร่อง 20 แห่ง',out:'แผนร่างจากสื่อ',oc:'ใช้เวลาทำแผนน้อยลง',ind:'คน-วันที่ประหยัดได้',qf:'time',q:0,px:'wage',drv:'new',dw:10,ds:0,at:20,dr:0,st:1,dur:1,qa:''},
   {id:'o3',on:true,sh:'คณะกรรมการป่าชุมชนนำร่อง 20 แห่ง',out:'ตัวแทนผ่านการอบรม',oc:'มีทักษะวางแผนเชิงพื้นที่และมั่นใจทบทวนแผนเอง',ind:'คนที่คะแนนทักษะผ่านเกณฑ์',qf:'skill',q:0,px:'train',drv:'new',dw:10,ds:0,at:30,dr:33,st:1,dur:3,qa:''},
   {id:'o4',on:true,sh:'ครัวเรือนที่พึ่งพาป่าชุมชน',out:'แผนอนุรักษ์และกติกาการเก็บหา',oc:'ของป่ามั่นคงขึ้นจากการจัดการตามแผน',ind:'มูลค่าของป่าที่ไม่สูญเสีย (ครัวเรือนเทียบเท่า)',qf:'ntfp',q:0,px:'ntfp',drv:'new',dw:70,ds:0,at:50,dr:0,st:2,dur:4,qa:''},
   {id:'o5',on:true,sh:'สังคม (ภูมิอากาศ)',out:'แนวกันไฟและลาดตระเวนตามแผนที่',oc:'พื้นที่เผาไหม้ลดลง คาร์บอนไม่ถูกปล่อย',ind:'tCO₂ ที่หลีกเลี่ยงได้ต่อปี',qf:'fire',q:0,px:'carbon',drv:'new',dw:50,ds:0,at:50,dr:0,st:2,dur:4,qa:''},
   {id:'o6',on:true,sh:'สังคม (ภูมิอากาศ)',out:'แปลงปลูกเสริมบนแผนที่',oc:'ป่าที่ปลูกเสริมกักเก็บคาร์บอน',ind:'tCO₂e ที่กักเก็บต่อปี',qf:'plant',q:0,px:'carbon',drv:'new',dw:50,ds:0,at:50,dr:0,st:2,dur:4,qa:''},
-  {id:'o8',on:true,sh:'คณะกรรมการป่าชุมชน',out:'ร่างแผนในหมู่บ้านด้วยเกม เข้าเมืองเฉพาะวันตรวจแผน',oc:'ค่าเดินทางเข้าเมืองลดลง',ind:'กม.ที่ไม่ต้องเดินทาง (ป่าที่ไป-กลับวันเดียว)',qf:'km',q:0,px:'km',drv:'new',dw:20,ds:0,at:10,dr:0,st:1,dur:1,qa:''},
-  {id:'o9',on:true,sh:'คณะกรรมการป่าชุมชน',out:'ร่างแผนในหมู่บ้านด้วยเกม เข้าเมืองเฉพาะวันตรวจแผน',oc:'ค่าที่พักลดลง (ป่าที่อยู่ไกล)',ind:'คน-คืนที่ไม่ต้องค้าง',qf:'nights',q:0,px:'lodge',drv:'new',dw:20,ds:0,at:10,dr:0,st:1,dur:1,qa:''},
+  {id:'o8',on:true,sh:'คณะกรรมการป่าชุมชน',out:'ร่างแผนในหมู่บ้านด้วยสื่อ เข้าเมืองเฉพาะวันตรวจแผน',oc:'ค่าเดินทางเข้าเมืองลดลง',ind:'กม.ที่ไม่ต้องเดินทาง (ป่าที่ไป-กลับวันเดียว)',qf:'km',q:0,px:'km',drv:'new',dw:20,ds:0,at:10,dr:0,st:1,dur:1,qa:''},
+  {id:'o9',on:true,sh:'คณะกรรมการป่าชุมชน',out:'ร่างแผนในหมู่บ้านด้วยสื่อ เข้าเมืองเฉพาะวันตรวจแผน',oc:'ค่าที่พักลดลง (ป่าที่อยู่ไกล)',ind:'คน-คืนที่ไม่ต้องค้าง',qf:'nights',q:0,px:'lodge',drv:'new',dw:20,ds:0,at:10,dr:0,st:1,dur:1,qa:''},
   {id:'o10',on:true,fixed:true,sh:'ศูนย์ป่าไม้น่าน กรมป่าไม้',out:'เว็บแอปทำแผนพร้อมใช้และดูแลต่อ',oc:'ไม่ต้องจัดจ้างพัฒนาระบบเทียบเท่า',ind:'ระบบ 1 ระบบ (นับครั้งเดียว)',qf:'app',q:0,px:'app',drv:'new',dw:0,ds:0,at:20,dr:0,st:1,dur:1,qa:''},
   {id:'o11',on:true,sh:'ครัวเรือนที่พึ่งพาป่าชุมชน',out:'แผนครบถ้วนส่งทันกำหนด',oc:'ความเสี่ยงสูญเสียสิทธิจัดการป่าชุมชนลดลง',ind:'ไร่เทียบเท่าที่ไม่สูญเสีย (ค่าคาดหมาย)',qf:'revoke',q:0,px:'forest',drv:'new',dw:0,ds:0,at:30,dr:0,st:1,dur:1,qa:''},
- {id:'o7',on:false,sh:'องค์กรปกครองส่วนท้องถิ่น',out:'ตารางงบ 5 ปีจากเกม',oc:'ป่าชุมชนได้งบภายนอกเพิ่ม (leverage)',ind:'บาทที่ได้เพิ่มต่อแห่งต่อปี',qf:'lever',q:0,px:'baht',drv:'new',dw:0,ds:50,at:40,dr:0,st:2,dur:4,qa:''}
+ {id:'o7',on:false,sh:'องค์กรปกครองส่วนท้องถิ่น',out:'ตารางงบ 5 ปีจากสื่อ',oc:'ป่าชุมชนได้งบภายนอกเพิ่ม (leverage)',ind:'บาทที่ได้เพิ่มต่อแห่งต่อปี',qf:'lever',q:0,px:'baht',drv:'new',dw:0,ds:50,at:40,dr:0,st:2,dur:4,qa:''}
  ],
  inp:[
   {name:'ทุน Environment Platform Seeding Funds 2026',kind:'เงินสด',y:0,val:300000,note:'งบโครงการ 6 เดือน'},
@@ -307,12 +307,12 @@ const DP={
  o3:{tool:'แบบทดสอบทักษะวางแผนเชิงพื้นที่ก่อน-หลัง และมาตรวัดความมั่นใจ 5 ระดับ',who:'ทีมวิจัย (ภาควิชาชีววิทยา + นฤมิตศิลป์)',when:'ต้นและท้าย workshop เขียนแผน ติดตาม 6 เดือน',n:'40 คน',adj:'drop-off จากการติดตามซ้ำ'},
  o4:{tool:'แบบสำรวจครัวเรือน: ชนิด ปริมาณ และราคาของป่าที่เก็บได้',who:'ฮักเมืองน่าน',when:'ฐาน ด.1–2 · ติดตาม 12 เดือนหลังแผนอนุมัติ',n:'ครัวเรือนตัวอย่าง 10 ต่อแห่งใน 5 แห่ง',adj:'deadweight สูงเพราะแผนต้องทำอยู่แล้วตามกฎหมาย'},
  o5:{tool:'burn scar ของ GISTDA ตัดตามแนวเขตป่าชุมชน และแนวกันไฟที่ทำจริง',who:'ผู้ช่วยวิจัย GIS',when:'ฐาน: ปี 2566–2568 · ติดตาม: หลังฤดูไฟป่า 2571',n:'20 แห่ง + เปรียบเทียบ 10 แห่ง',adj:'deadweight จากแนวโน้มของป่าชุมชนเปรียบเทียบ'},
- o6:{tool:'แผนที่กิจกรรมที่ส่งออกจากเกม และการตรวจนับกล้าไม้รอด',who:'คณะกรรมการป่าชุมชน + ศูนย์ป่าไม้น่าน',when:'ติดตามปีละครั้ง',n:'แปลงปลูกทุกแปลง',adj:'อัตรารอดตายใช้ปรับปริมาณ'},
+ o6:{tool:'แผนที่กิจกรรมที่ส่งออกจากสื่อ และการตรวจนับกล้าไม้รอด',who:'คณะกรรมการป่าชุมชน + ศูนย์ป่าไม้น่าน',when:'ติดตามปีละครั้ง',n:'แปลงปลูกทุกแปลง',adj:'อัตรารอดตายใช้ปรับปริมาณ'},
  o7:{tool:'บันทึกงบที่ได้รับจาก อปท. กองทุน และภาคเอกชน',who:'แดชบอร์ดศูนย์ป่าไม้น่าน',when:'ปีละครั้ง',n:'20 แห่ง',adj:'displacement สูงเพราะเป็นการย้ายงบ'}};
 
 let S;
 const save=()=>{try{localStorage.setItem(KEY,JSON.stringify(S))}catch(e){}};
-function loadS(){try{const j=localStorage.getItem(KEY);if(j){const o=JSON.parse(j);if(o&&o.v===2)return o;if(o&&o.v===1){const d=clone(DEF);for(const k of ['px','par','oc','sh']){const have=new Set((o[k]||[]).map(x=>x.id||x.name));for(const x of d[k])if(!have.has(x.id||x.name))o[k].push(x)}const a=o.par.find(p=>p.id==='area');if(a&&a.val===800)Object.assign(a,d.par.find(p=>p.id==='area'));o.v=2;return o}}}catch(e){}return clone(DEF)}
+function loadS(){try{const j=localStorage.getItem(KEY);if(j){const o=JSON.parse(j.replace(/\u0e40\u0e01\u0e21/g,'\u0e2a\u0e37\u0e48\u0e2d'));if(o&&o.v===2)return o;if(o&&o.v===1){const d=clone(DEF);for(const k of ['px','par','oc','sh']){const have=new Set((o[k]||[]).map(x=>x.id||x.name));for(const x of d[k])if(!have.has(x.id||x.name))o[k].push(x)}const a=o.par.find(p=>p.id==='area');if(a&&a.val===800)Object.assign(a,d.par.find(p=>p.id==='area'));o.v=2;return o}}}catch(e){}return clone(DEF)}
 
 const pxById=id=>S.px.find(p=>p.id===id);
 const parById=id=>S.par.find(p=>p.id===id);
@@ -405,7 +405,7 @@ function renderPx(){
 
 /* ---------- builder ---------- */
 const BF=[['forums','เวทีประชาคม','ครั้ง'],['ppl','ผู้เข้าร่วมต่อเวที','คน'],['meal','ค่าอาหารและอาหารว่าง','บาท/คน/ครั้ง'],['staff','เจ้าหน้าที่','คน'],['sdays','วันลงพื้นที่ต่อคน','วัน'],['perdiem','เบี้ยเลี้ยง','บาท/วัน'],['trips','เที่ยวรถ','เที่ยว'],['fuel','น้ำมันต่อเที่ยว','บาท'],['print','พิมพ์แผนและแผนที่','บาท']];
-function renderB(){$('#bBox').innerHTML=[['t','แบบเดิม: เจ้าหน้าที่จัดเวทีและเขียนแผน'],['g','ใช้เกม: ชุมชนร่างแผนเอง เจ้าหน้าที่ตรวจ']].map(([k,h])=>`<div class="card"><h3 style="margin-top:0">${h}</h3>${BF.map(([f,l,u])=>`<label>${l} <span><input type="number" step="any" data-p="b.${k}.${f}" value="${esc(S.b[k][f])}" aria-label="${l}"> <span class="small muted">${u}</span></span></label>`).join('')}</div>`).join('');liveB()}
+function renderB(){$('#bBox').innerHTML=[['t','แบบเดิม: เจ้าหน้าที่จัดเวทีและเขียนแผน'],['g','ใช้สื่อ: ชุมชนร่างแผนเอง เจ้าหน้าที่ตรวจ']].map(([k,h])=>`<div class="card"><h3 style="margin-top:0">${h}</h3>${BF.map(([f,l,u])=>`<label>${l} <span><input type="number" step="any" data-p="b.${k}.${f}" value="${esc(S.b[k][f])}" aria-label="${l}"> <span class="small muted">${u}</span></span></label>`).join('')}</div>`).join('');liveB()}
 function liveB(){const t=bCost(S.b.t),g=bCost(S.b.g);$('#bT').textContent=fmt(t)+' บาท';$('#bG').textContent=fmt(g)+' บาท';$('#bS').textContent=fmt(Math.max(0,t-g))+' บาท';const pp=$('#pxPlan');if(pp)pp.textContent=fmt(P('plan'))}
 
 /* ---------- model ---------- */
@@ -419,7 +419,7 @@ function renderModel(){
 function liveModel(c){c=c||calc();const H=c.H,yrs=[...Array(H+1).keys()],dis=t=>Math.pow(1+c.rate,t);let cum=0;
  const row=(l,f,b)=>`<tr><td class="name">${b?'<b>'+l+'</b>':l}</td>${yrs.map(f).join('')}</tr>`,td=v=>`<td class="num">${v}</td>`;
  $('#yrBox').innerHTML=`<table class="yt"><thead><tr><th class="name"></th>${yrs.map(t=>`<th class="num">ปีที่ ${t}</th>`).join('')}</tr></thead><tbody>
- ${row('ป่าชุมชนใหม่ที่ใช้เกม',t=>td(t?fmt(+S.set.new[t-1]||0):'–'))}
+ ${row('ป่าชุมชนใหม่ที่ใช้สื่อ',t=>td(t?fmt(+S.set.new[t-1]||0):'–'))}
  ${row('ปัจจัยนำเข้า',t=>td(c.cy[t]?fmt(c.cy[t]):'–'))}
  ${row('ผลกระทบสุทธิ',t=>td(t?fmt(c.by[t-1]):'–'))}
  ${row('กระแสสุทธิคิดลดสะสม',t=>{cum+=c.flows[t]/dis(t);return `<td class="num" style="color:${cum<0?'var(--neg)':'var(--leaf)'}">${fmt(cum)}</td>`},1)}
